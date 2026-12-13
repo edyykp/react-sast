@@ -1,0 +1,6 @@
+# Extends the default Gitleaks ruleset. Nothing is allowlisted on purpose: the fake secrets
+# in this repository are ground truth for the study (VULN-08, VULN-21, VULN-22).
+title = "react-sast gitleaks config"
+
+[extend]
+useDefault = true

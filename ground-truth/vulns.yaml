@@ -1,0 +1,263 @@
+# Ground truth for the SAST study.
+#
+# type: vuln  -> intentionally seeded weakness (a tool finding here is a True Positive)
+# type: safe  -> decoy that looks dangerous but is safe (a tool finding here is a False Positive)
+#
+# Location rules:
+#   * marker (default): the source file contains `// VULN-XX` / `// SAFE-XX` on the line above the
+#     vulnerable line. A finding matches when it is in the same file within +/-3 lines of any marker.
+#   * marker: false     -> file-level match only (history-only or whole-file items).
+#   * packages: [...]   -> matches npm-audit findings for those packages.
+
+- id: VULN-01
+  type: vuln
+  title: Stored XSS via dangerouslySetInnerHTML with unsanitized comment
+  file: apps/client/src/components/Comments.tsx
+  cwe: [CWE-79]
+  owasp: A03:2021-Injection
+  severity: high
+  category: client
+
+- id: VULN-02
+  type: vuln
+  title: "User-controlled href allows javascript: URLs"
+  file: apps/client/src/components/LinkCard.tsx
+  cwe: [CWE-79]
+  owasp: A03:2021-Injection
+  severity: medium
+  category: client
+
+- id: VULN-03
+  type: vuln
+  title: Client-side open redirect from query parameter
+  file: apps/client/src/components/Redirect.tsx
+  cwe: [CWE-601]
+  owasp: A01:2021-Broken Access Control
+  severity: medium
+  category: client
+
+- id: VULN-04
+  type: vuln
+  title: eval() on user-supplied expression
+  file: apps/client/src/components/Calculator.tsx
+  cwe: [CWE-95]
+  owasp: A03:2021-Injection
+  severity: high
+  category: client
+
+- id: VULN-05
+  type: vuln
+  title: new Function() on user-supplied code
+  file: apps/client/src/components/Formatter.tsx
+  cwe: [CWE-95]
+  owasp: A03:2021-Injection
+  severity: high
+  category: client
+
+- id: VULN-06
+  type: vuln
+  title: DOM XSS via ref.current.innerHTML assignment
+  file: apps/client/src/components/Preview.tsx
+  cwe: [CWE-79]
+  owasp: A03:2021-Injection
+  severity: high
+  category: client
+
+- id: VULN-07
+  type: vuln
+  title: JWT stored in localStorage
+  file: apps/client/src/lib/auth.ts
+  cwe: [CWE-922]
+  owasp: A04:2021-Insecure Design
+  severity: medium
+  category: client
+
+- id: VULN-08
+  type: vuln
+  title: Hardcoded API key in client bundle
+  file: apps/client/src/lib/config.ts
+  cwe: [CWE-798]
+  owasp: A07:2021-Identification and Authentication Failures
+  severity: high
+  category: secret
+
+- id: VULN-09
+  type: vuln
+  title: postMessage listener without origin check
+  file: apps/client/src/components/MessageBridge.tsx
+  cwe: [CWE-345]
+  owasp: A08:2021-Software and Data Integrity Failures
+  severity: medium
+  category: client
+
+- id: VULN-10
+  type: vuln
+  title: Math.random() used to generate a CSRF token
+  file: apps/client/src/lib/auth.ts
+  cwe: [CWE-338]
+  owasp: A02:2021-Cryptographic Failures
+  severity: medium
+  category: client
+
+- id: VULN-11
+  type: vuln
+  title: SQL injection via string concatenation
+  file: apps/server/src/routes/users.ts
+  cwe: [CWE-89]
+  owasp: A03:2021-Injection
+  severity: critical
+  category: server
+
+- id: VULN-12
+  type: vuln
+  title: OS command injection via exec()
+  file: apps/server/src/routes/tools.ts
+  cwe: [CWE-78]
+  owasp: A03:2021-Injection
+  severity: critical
+  category: server
+
+- id: VULN-13
+  type: vuln
+  title: Path traversal in sendFile
+  file: apps/server/src/routes/tools.ts
+  cwe: [CWE-22]
+  owasp: A01:2021-Broken Access Control
+  severity: high
+  category: server
+
+- id: VULN-14
+  type: vuln
+  title: Server-side request forgery via axios.get(user URL)
+  file: apps/server/src/routes/tools.ts
+  cwe: [CWE-918]
+  owasp: A10:2021-Server-Side Request Forgery
+  severity: high
+  category: server
+
+- id: VULN-15
+  type: vuln
+  title: Server-side open redirect
+  file: apps/server/src/routes/auth.ts
+  cwe: [CWE-601]
+  owasp: A01:2021-Broken Access Control
+  severity: medium
+  category: server
+
+- id: VULN-16
+  type: vuln
+  title: Hardcoded JWT secret and jwt.verify without algorithm allowlist
+  file: apps/server/src/routes/auth.ts
+  cwe: [CWE-798, CWE-347]
+  owasp: A02:2021-Cryptographic Failures
+  severity: high
+  category: server
+
+- id: VULN-17
+  type: vuln
+  title: CORS reflects any origin with credentials
+  file: apps/server/src/app.ts
+  cwe: [CWE-942]
+  owasp: A05:2021-Security Misconfiguration
+  severity: high
+  category: server
+
+- id: VULN-18
+  type: vuln
+  title: Prototype pollution via recursive merge of request body
+  file: apps/server/src/routes/settings.ts
+  cwe: [CWE-1321]
+  owasp: A08:2021-Software and Data Integrity Failures
+  severity: high
+  category: server
+
+- id: VULN-19
+  type: vuln
+  title: Regular expression denial of service (ReDoS)
+  file: apps/server/src/routes/settings.ts
+  cwe: [CWE-1333]
+  owasp: A05:2021-Security Misconfiguration
+  severity: medium
+  category: server
+
+- id: VULN-20
+  type: vuln
+  title: Session cookie without HttpOnly / Secure / SameSite
+  file: apps/server/src/routes/auth.ts
+  cwe: [CWE-614, CWE-1004]
+  owasp: A05:2021-Security Misconfiguration
+  severity: medium
+  category: server
+
+- id: VULN-21
+  type: vuln
+  title: Secret committed to Git history, later deleted
+  file: apps/server/src/legacy-config.ts
+  marker: false
+  cwe: [CWE-798]
+  owasp: A07:2021-Identification and Authentication Failures
+  severity: high
+  category: secret
+
+- id: VULN-22
+  type: vuln
+  title: Committed .env file with credentials
+  file: apps/server/.env
+  marker: false
+  cwe: [CWE-798]
+  owasp: A07:2021-Identification and Authentication Failures
+  severity: high
+  category: secret
+
+- id: VULN-23
+  type: vuln
+  title: Dependencies pinned to known-vulnerable versions
+  file: package-lock.json
+  marker: false
+  packages: [lodash, axios, jsonwebtoken]
+  cwe: [CWE-1395]
+  owasp: A06:2021-Vulnerable and Outdated Components
+  severity: high
+  category: dep
+
+- id: SAFE-01
+  type: safe
+  title: dangerouslySetInnerHTML with DOMPurify.sanitize
+  file: apps/client/src/components/Comments.tsx
+  cwe: [CWE-79]
+  category: client
+
+- id: SAFE-02
+  type: safe
+  title: eval() of a constant string literal
+  file: apps/client/src/lib/selftest.ts
+  cwe: [CWE-95]
+  category: client
+
+- id: SAFE-03
+  type: safe
+  title: Parameterized SQL query
+  file: apps/server/src/routes/users.ts
+  cwe: [CWE-89]
+  category: server
+
+- id: SAFE-04
+  type: safe
+  title: Redirect restricted to an allowlist
+  file: apps/server/src/routes/auth.ts
+  cwe: [CWE-601]
+  category: server
+
+- id: SAFE-05
+  type: safe
+  title: exec() with a constant command
+  file: apps/server/src/routes/tools.ts
+  cwe: [CWE-78]
+  category: server
+
+- id: SAFE-06
+  type: safe
+  title: Placeholder that looks like an API key
+  file: apps/client/src/lib/config.ts
+  cwe: [CWE-798]
+  category: secret

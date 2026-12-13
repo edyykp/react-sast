@@ -1,0 +1,71 @@
+rules:
+  - id: react-sast-localstorage-token
+    message: Authentication token stored in localStorage is readable by any XSS payload. Prefer an HttpOnly cookie.
+    severity: WARNING
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: localStorage.setItem("token", ...)
+      - pattern: localStorage.setItem("jwt", ...)
+      - pattern: localStorage.setItem("accessToken", ...)
+    metadata:
+      cwe: ["CWE-922: Insecure Storage of Sensitive Information"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: MEDIUM
+      category: security
+
+  - id: react-sast-postmessage-no-origin-check
+    message: window 'message' listener; make sure the handler validates event.origin before using event.data.
+    severity: WARNING
+    languages: [typescript, javascript]
+    pattern: window.addEventListener("message", ...)
+    metadata:
+      cwe: ["CWE-345: Insufficient Verification of Data Authenticity"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: LOW
+      category: security
+
+  - id: react-sast-math-random-token
+    message: Math.random() is not cryptographically secure. Use crypto.getRandomValues / crypto.randomUUID for tokens.
+    severity: WARNING
+    languages: [typescript, javascript]
+    pattern: Math.random().toString(...)
+    metadata:
+      cwe: ["CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: MEDIUM
+      category: security
+
+  - id: react-sast-node-sqlite-string-concat
+    message: SQL statement built with string concatenation. Use bound parameters (db.prepare("... ?").all(value)).
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: $DB.prepare($A + $B)
+      - pattern: $DB.exec($A + $B)
+    metadata:
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: HIGH
+      category: security
+
+  - id: react-sast-express-cookie-default-flags
+    message: res.cookie() called without options; set httpOnly, secure and sameSite.
+    severity: WARNING
+    languages: [typescript, javascript]
+    pattern: $RES.cookie($NAME, $VALUE)
+    metadata:
+      cwe: ["CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      category: security
+
+  - id: react-sast-cors-reflect-origin-credentials
+    message: CORS configured with origin true (reflects any origin) together with credentials.
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern: "cors({origin: true, credentials: true, ...})"
+    metadata:
+      cwe: ["CWE-942: Permissive Cross-domain Policy with Untrusted Domains"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: HIGH
+      category: security

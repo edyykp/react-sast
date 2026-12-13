@@ -1,0 +1,26 @@
+{
+  "eslint": {
+    "security/detect-eval-with-expression": { "cwe": ["CWE-95"], "owasp": ["A03:2021-Injection"], "severity": "high", "confidence": "high" },
+    "no-eval": { "cwe": ["CWE-95"], "owasp": ["A03:2021-Injection"], "severity": "high", "confidence": "high" },
+    "no-implied-eval": { "cwe": ["CWE-95"], "owasp": ["A03:2021-Injection"], "severity": "high", "confidence": "high" },
+    "no-new-func": { "cwe": ["CWE-95"], "owasp": ["A03:2021-Injection"], "severity": "high", "confidence": "high" },
+    "react/no-danger": { "cwe": ["CWE-79"], "owasp": ["A03:2021-Injection"], "severity": "medium", "confidence": "low" },
+    "react/jsx-no-script-url": { "cwe": ["CWE-79"], "owasp": ["A03:2021-Injection"], "severity": "high", "confidence": "high" },
+    "react/jsx-no-target-blank": { "cwe": ["CWE-1022"], "owasp": ["A05:2021-Security Misconfiguration"], "severity": "low", "confidence": "high" },
+    "no-unsanitized/property": { "cwe": ["CWE-79"], "owasp": ["A03:2021-Injection"], "severity": "high", "confidence": "high" },
+    "no-unsanitized/method": { "cwe": ["CWE-79"], "owasp": ["A03:2021-Injection"], "severity": "high", "confidence": "high" },
+    "security/detect-child-process": { "cwe": ["CWE-78"], "owasp": ["A03:2021-Injection"], "severity": "high", "confidence": "low" },
+    "security/detect-unsafe-regex": { "cwe": ["CWE-1333"], "owasp": ["A05:2021-Security Misconfiguration"], "severity": "medium", "confidence": "medium" },
+    "security/detect-non-literal-regexp": { "cwe": ["CWE-1333"], "owasp": ["A05:2021-Security Misconfiguration"], "severity": "low", "confidence": "low" },
+    "security/detect-non-literal-fs-filename": { "cwe": ["CWE-22"], "owasp": ["A01:2021-Broken Access Control"], "severity": "medium", "confidence": "low" },
+    "security/detect-non-literal-require": { "cwe": ["CWE-829"], "owasp": ["A08:2021-Software and Data Integrity Failures"], "severity": "medium", "confidence": "low" },
+    "security/detect-object-injection": { "cwe": ["CWE-915"], "owasp": ["A03:2021-Injection"], "severity": "low", "confidence": "low" },
+    "security/detect-possible-timing-attacks": { "cwe": ["CWE-208"], "owasp": ["A02:2021-Cryptographic Failures"], "severity": "low", "confidence": "low" },
+    "security/detect-pseudoRandomBytes": { "cwe": ["CWE-338"], "owasp": ["A02:2021-Cryptographic Failures"], "severity": "medium", "confidence": "medium" },
+    "security/detect-new-buffer": { "cwe": ["CWE-908"], "owasp": ["A04:2021-Insecure Design"], "severity": "low", "confidence": "medium" },
+    "security/detect-buffer-noassert": { "cwe": ["CWE-119"], "owasp": ["A04:2021-Insecure Design"], "severity": "low", "confidence": "medium" },
+    "security/detect-disable-mustache-escape": { "cwe": ["CWE-79"], "owasp": ["A03:2021-Injection"], "severity": "medium", "confidence": "medium" },
+    "security/detect-no-csrf-before-method-override": { "cwe": ["CWE-352"], "owasp": ["A01:2021-Broken Access Control"], "severity": "medium", "confidence": "medium" },
+    "security/detect-bidi-characters": { "cwe": ["CWE-94"], "owasp": ["A03:2021-Injection"], "severity": "medium", "confidence": "medium" }
+  }
+}
