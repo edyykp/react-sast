@@ -19,7 +19,7 @@
     "test": "npm run test --workspaces --if-present",
     "scan:semgrep": "mkdir -p reports && semgrep scan --config p/javascript --config p/typescript --config p/react --config p/nodejsscan --config p/secrets --config .semgrep/ --sarif --output reports/semgrep.sarif --metrics=off --quiet apps",
     "scan:eslint": "mkdir -p reports && (eslint apps -f @microsoft/eslint-formatter-sarif -o reports/eslint.sarif || true)",
-    "scan:secrets": "mkdir -p reports && gitleaks git --config .gitleaks.toml --report-format sarif --report-path reports/gitleaks.sarif --exit-code 0 .",
+    "scan:secrets": "mkdir -p reports && gitleaks git --config .gitleaks.toml --redact --report-format sarif --report-path reports/gitleaks.sarif --exit-code 0 .",
     "scan:deps": "mkdir -p reports && (npm audit --json > reports/npm-audit.json || true)",
     "scan:all": "npm run scan:semgrep && npm run scan:eslint && npm run scan:secrets && npm run scan:deps",
     "report": "tsx tools/report/src/cli.ts all",

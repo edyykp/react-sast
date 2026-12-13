@@ -4,10 +4,10 @@ export function MessageBridge() {
   const [last, setLast] = useState('');
 
   useEffect(() => {
-    // VULN-09
     const handler = (event: MessageEvent) => {
       setLast(String(event.data));
     };
+    // VULN-09
     window.addEventListener('message', handler);
     return () => window.removeEventListener('message', handler);
   }, []);

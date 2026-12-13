@@ -1,0 +1,1314 @@
+[
+  {
+    "id": "d80011f35d47a033",
+    "tool": "semgrep-custom",
+    "ruleId": "semgrep.react-sast-postmessage-no-origin-check",
+    "message": "window 'message' listener; make sure the handler validates event.origin before using event.data.",
+    "file": "apps/client/src/components/MessageBridge.tsx",
+    "line": 11,
+    "severity": "medium",
+    "confidence": "low",
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "A08:2021 - Software and Data Integrity Failures"
+    ],
+    "match": "tp",
+    "entryId": "VULN-09",
+    "verdict": "tp"
+  },
+  {
+    "id": "9c84341e4ef9390b",
+    "tool": "semgrep",
+    "ruleId": "javascript.browser.security.open-redirect.js-open-redirect",
+    "message": "The application accepts potentially user-controlled input `$PROP` which can control the location of the current window context. This can lead two types of vulnerabilities open-redirection and Cross-Site-Scripting (XSS) with JavaScript URIs. It is recommended to validate user-controllable input before allowing it to control the redirection.",
+    "file": "apps/client/src/components/Redirect.tsx",
+    "line": 9,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-601"
+    ],
+    "owasp": [
+      "A01:2021 - Broken Access Control"
+    ],
+    "match": "tp",
+    "entryId": "VULN-03",
+    "verdict": "tp"
+  },
+  {
+    "id": "798133e3bb192f9b",
+    "tool": "semgrep-custom",
+    "ruleId": "semgrep.react-sast-localstorage-token",
+    "message": "Authentication token stored in localStorage is readable by any XSS payload. Prefer an HttpOnly cookie.",
+    "file": "apps/client/src/lib/auth.ts",
+    "line": 3,
+    "severity": "medium",
+    "confidence": "medium",
+    "cwe": [
+      "CWE-922"
+    ],
+    "owasp": [
+      "A04:2021 - Insecure Design"
+    ],
+    "match": "tp",
+    "entryId": "VULN-07",
+    "verdict": "tp"
+  },
+  {
+    "id": "be7502e129eea82e",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+    "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator.",
+    "file": "apps/client/src/lib/auth.ts",
+    "line": 12,
+    "severity": "medium",
+    "cwe": [],
+    "owasp": [],
+    "match": "tp",
+    "entryId": "VULN-10",
+    "verdict": "tp"
+  },
+  {
+    "id": "5672be4e45699041",
+    "tool": "semgrep-custom",
+    "ruleId": "semgrep.react-sast-math-random-token",
+    "message": "Math.random() is not cryptographically secure. Use crypto.getRandomValues / crypto.randomUUID for tokens.",
+    "file": "apps/client/src/lib/auth.ts",
+    "line": 12,
+    "severity": "medium",
+    "confidence": "medium",
+    "cwe": [
+      "CWE-338"
+    ],
+    "owasp": [
+      "A02:2021 - Cryptographic Failures"
+    ],
+    "match": "tp",
+    "entryId": "VULN-10",
+    "verdict": "tp"
+  },
+  {
+    "id": "de6fe1bcf1fbcaba",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key",
+    "message": "A hardcoded API Key is identified. Store it properly in an environment variable.",
+    "file": "apps/client/src/lib/config.ts",
+    "line": 4,
+    "severity": "high",
+    "cwe": [],
+    "owasp": [],
+    "match": "tp",
+    "entryId": "VULN-08",
+    "verdict": "tp"
+  },
+  {
+    "id": "9beca1b81db62b5f",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key",
+    "message": "A hardcoded API Key is identified. Store it properly in an environment variable.",
+    "file": "apps/client/src/lib/config.ts",
+    "line": 7,
+    "severity": "high",
+    "cwe": [],
+    "owasp": [],
+    "match": "fp-decoy",
+    "entryId": "SAFE-06",
+    "verdict": "fp"
+  },
+  {
+    "id": "bfb092539c5a1c52",
+    "tool": "semgrep-custom",
+    "ruleId": "semgrep.react-sast-cors-reflect-origin-credentials",
+    "message": "CORS configured with origin true (reflects any origin) together with credentials.",
+    "file": "apps/server/src/app.ts",
+    "line": 13,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-942"
+    ],
+    "owasp": [
+      "A05:2021 - Security Misconfiguration"
+    ],
+    "match": "tp",
+    "entryId": "VULN-17",
+    "verdict": "tp"
+  },
+  {
+    "id": "f0e78aed72ddfed1",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.generic.hardcoded_secrets.node_secret",
+    "message": "A hardcoded secret is identified. Store it properly in an environment variable.",
+    "file": "apps/server/src/routes/auth.ts",
+    "line": 8,
+    "severity": "high",
+    "cwe": [],
+    "owasp": [],
+    "match": "tp",
+    "entryId": "VULN-16",
+    "verdict": "tp"
+  },
+  {
+    "id": "ed6dfbf0cc6813ab",
+    "tool": "semgrep",
+    "ruleId": "javascript.jsonwebtoken.security.jwt-hardcode.hardcoded-jwt-secret",
+    "message": "A hard-coded credential was detected. It is not recommended to store credentials in source-code, as this risks secrets being leaked and used by either an internal or external malicious adversary. It is recommended to use environment variables to securely provide credentials or retrieve credentials from a secure vault or HSM (Hardware Security Module).",
+    "file": "apps/server/src/routes/auth.ts",
+    "line": 21,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021 - Identification and Authentication Failures"
+    ],
+    "match": "tp",
+    "entryId": "VULN-20",
+    "verdict": "tp"
+  },
+  {
+    "id": "621bcf902acbb83a",
+    "tool": "semgrep-custom",
+    "ruleId": "semgrep.react-sast-express-cookie-default-flags",
+    "message": "res.cookie() called without options; set httpOnly, secure and sameSite.",
+    "file": "apps/server/src/routes/auth.ts",
+    "line": 23,
+    "severity": "medium",
+    "confidence": "medium",
+    "cwe": [
+      "CWE-614"
+    ],
+    "owasp": [
+      "A05:2021 - Security Misconfiguration"
+    ],
+    "match": "tp",
+    "entryId": "VULN-20",
+    "verdict": "tp"
+  },
+  {
+    "id": "1c5903a32b2babcb",
+    "tool": "semgrep",
+    "ruleId": "javascript.jsonwebtoken.security.jwt-hardcode.hardcoded-jwt-secret",
+    "message": "A hard-coded credential was detected. It is not recommended to store credentials in source-code, as this risks secrets being leaked and used by either an internal or external malicious adversary. It is recommended to use environment variables to securely provide credentials or retrieve credentials from a secure vault or HSM (Hardware Security Module).",
+    "file": "apps/server/src/routes/auth.ts",
+    "line": 31,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021 - Identification and Authentication Failures"
+    ],
+    "match": "tp",
+    "entryId": "VULN-16",
+    "verdict": "tp"
+  },
+  {
+    "id": "71e6b0a97e0c7595",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.redirect.open_redirect.express_open_redirect",
+    "message": "Untrusted user input in redirect() can result in Open Redirect vulnerability. An http parameter may contain a URL value and could cause the web application to redirect the request to the specified URL. By modifying the URL value to a malicious site, an attacker may successfully launch a phishing scam and steal user credentials. Because the server name in the modified link is identical to the original site, phishing attempts have a more trustworthy appearance. Whether this issue poses a vulnerability will be subject to the intended behavior of the application. For example, a search engine might intentionally provide redirects to arbitrary URLs.",
+    "file": "apps/server/src/routes/auth.ts",
+    "line": 39,
+    "severity": "high",
+    "cwe": [],
+    "owasp": [],
+    "match": "tp",
+    "entryId": "VULN-15",
+    "verdict": "tp"
+  },
+  {
+    "id": "71e6b0a97e0c7595",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.redirect.open_redirect.express_open_redirect",
+    "message": "Untrusted user input in redirect() can result in Open Redirect vulnerability. An http parameter may contain a URL value and could cause the web application to redirect the request to the specified URL. By modifying the URL value to a malicious site, an attacker may successfully launch a phishing scam and steal user credentials. Because the server name in the modified link is identical to the original site, phishing attempts have a more trustworthy appearance. Whether this issue poses a vulnerability will be subject to the intended behavior of the application. For example, a search engine might intentionally provide redirects to arbitrary URLs.",
+    "file": "apps/server/src/routes/auth.ts",
+    "line": 47,
+    "severity": "high",
+    "cwe": [],
+    "owasp": [],
+    "match": "fp-decoy",
+    "entryId": "SAFE-04",
+    "verdict": "fp"
+  },
+  {
+    "id": "7a593a7df3a44df1",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+    "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service.",
+    "file": "apps/server/src/routes/settings.ts",
+    "line": 28,
+    "severity": "medium",
+    "cwe": [],
+    "owasp": [],
+    "match": "tp",
+    "entryId": "VULN-19",
+    "verdict": "tp"
+  },
+  {
+    "id": "e30fbdf901e2f3fc",
+    "tool": "semgrep",
+    "ruleId": "javascript.express.security.audit.express-res-sendfile.express-res-sendfile",
+    "message": "The application processes user-input, this is passed to res.sendFile which can allow an attacker to arbitrarily read files on the system through path traversal. It is recommended to perform input validation in addition to canonicalizing the path. This allows you to validate the path against the intended directory it should be accessing.",
+    "file": "apps/server/src/routes/tools.ts",
+    "line": 28,
+    "severity": "medium",
+    "confidence": "medium",
+    "cwe": [
+      "CWE-73"
+    ],
+    "owasp": [
+      "A04:2021 - Insecure Design"
+    ],
+    "match": "tp",
+    "entryId": "VULN-13",
+    "verdict": "tp"
+  },
+  {
+    "id": "493aef2ed11e2e22",
+    "tool": "semgrep-custom",
+    "ruleId": "semgrep.react-sast-node-sqlite-string-concat",
+    "message": "SQL statement built with string concatenation. Use bound parameters (db.prepare(\"... ?\").all(value)).",
+    "file": "apps/server/src/routes/users.ts",
+    "line": 9,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-89"
+    ],
+    "owasp": [
+      "A03:2021 - Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-11",
+    "verdict": "tp"
+  },
+  {
+    "id": "6e22d4d2ee1db711",
+    "tool": "eslint",
+    "ruleId": "security/detect-eval-with-expression",
+    "message": "eval with argument of type Identifier",
+    "file": "apps/client/src/components/Calculator.tsx",
+    "line": 10,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-95"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-04",
+    "verdict": "tp"
+  },
+  {
+    "id": "2bac3912930f0929",
+    "tool": "eslint",
+    "ruleId": "no-eval",
+    "message": "eval can be harmful.",
+    "file": "apps/client/src/components/Calculator.tsx",
+    "line": 10,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-95"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-04",
+    "verdict": "tp"
+  },
+  {
+    "id": "f338626f8bf1c404",
+    "tool": "eslint",
+    "ruleId": "react/no-danger",
+    "message": "Dangerous property 'dangerouslySetInnerHTML' found",
+    "file": "apps/client/src/components/Comments.tsx",
+    "line": 40,
+    "severity": "medium",
+    "confidence": "low",
+    "cwe": [
+      "CWE-79"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-01",
+    "verdict": "tp"
+  },
+  {
+    "id": "f95a22fbc27f562d",
+    "tool": "eslint",
+    "ruleId": "react/no-danger",
+    "message": "Dangerous property 'dangerouslySetInnerHTML' found",
+    "file": "apps/client/src/components/Comments.tsx",
+    "line": 45,
+    "severity": "medium",
+    "confidence": "low",
+    "cwe": [
+      "CWE-79"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "fp-decoy",
+    "entryId": "SAFE-01",
+    "verdict": "fp"
+  },
+  {
+    "id": "eb11e1d3260662c9",
+    "tool": "eslint",
+    "ruleId": "no-new-func",
+    "message": "The Function constructor is eval.",
+    "file": "apps/client/src/components/Formatter.tsx",
+    "line": 9,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-95"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-05",
+    "verdict": "tp"
+  },
+  {
+    "id": "acefd6dcc335a302",
+    "tool": "eslint",
+    "ruleId": "no-unsanitized/property",
+    "message": "Unsafe assignment to innerHTML",
+    "file": "apps/client/src/components/Preview.tsx",
+    "line": 10,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-79"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-06",
+    "verdict": "tp"
+  },
+  {
+    "id": "f50138066631c113",
+    "tool": "eslint",
+    "ruleId": "no-eval",
+    "message": "eval can be harmful.",
+    "file": "apps/client/src/lib/selftest.ts",
+    "line": 3,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-95"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "fp-decoy",
+    "entryId": "SAFE-02",
+    "verdict": "fp"
+  },
+  {
+    "id": "457cce0aa30409df",
+    "tool": "eslint",
+    "ruleId": "security/detect-object-injection",
+    "message": "Variable Assigned to Object Injection Sink",
+    "file": "apps/server/src/routes/settings.ts",
+    "line": 9,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-915"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-18",
+    "verdict": "tp"
+  },
+  {
+    "id": "4dc651d78d3a20f0",
+    "tool": "eslint",
+    "ruleId": "security/detect-object-injection",
+    "message": "Generic Object Injection Sink",
+    "file": "apps/server/src/routes/settings.ts",
+    "line": 12,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-915"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-18",
+    "verdict": "tp"
+  },
+  {
+    "id": "4dc651d78d3a20f0",
+    "tool": "eslint",
+    "ruleId": "security/detect-object-injection",
+    "message": "Generic Object Injection Sink",
+    "file": "apps/server/src/routes/settings.ts",
+    "line": 12,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-915"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-18",
+    "verdict": "tp"
+  },
+  {
+    "id": "41649560d0709ff3",
+    "tool": "eslint",
+    "ruleId": "security/detect-object-injection",
+    "message": "Generic Object Injection Sink",
+    "file": "apps/server/src/routes/settings.ts",
+    "line": 14,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-915"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-18",
+    "verdict": "tp"
+  },
+  {
+    "id": "5716cdce2c20f6d7",
+    "tool": "eslint",
+    "ruleId": "security/detect-unsafe-regex",
+    "message": "Unsafe Regular Expression",
+    "file": "apps/server/src/routes/settings.ts",
+    "line": 30,
+    "severity": "medium",
+    "confidence": "medium",
+    "cwe": [
+      "CWE-1333"
+    ],
+    "owasp": [
+      "A05:2021-Security Misconfiguration"
+    ],
+    "match": "tp",
+    "entryId": "VULN-19",
+    "verdict": "tp"
+  },
+  {
+    "id": "49207771a9cdb931",
+    "tool": "eslint",
+    "ruleId": "security/detect-child-process",
+    "message": "Found child_process.exec() with non Literal first argument",
+    "file": "apps/server/src/routes/tools.ts",
+    "line": 13,
+    "severity": "high",
+    "confidence": "low",
+    "cwe": [
+      "CWE-78"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "tp",
+    "entryId": "VULN-12",
+    "verdict": "tp"
+  },
+  {
+    "id": "b14bfa20e671a1ed",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/client/src/lib/config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/client/src/lib/config.ts",
+    "line": 4,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "tp",
+    "entryId": "VULN-08",
+    "verdict": "tp"
+  },
+  {
+    "id": "deb77cbdac8bc2dc",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/server/src/legacy-config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/server/src/legacy-config.ts",
+    "line": 2,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "tp",
+    "entryId": "VULN-21",
+    "verdict": "tp"
+  },
+  {
+    "id": "0f75a27d67569654",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/server/.env at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/server/.env",
+    "line": 3,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "tp",
+    "entryId": "VULN-22",
+    "verdict": "tp"
+  },
+  {
+    "id": "745e135412afbe64",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/server/.env at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/server/.env",
+    "line": 4,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "tp",
+    "entryId": "VULN-22",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-4w2v-q235-vp99",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-4w2v-q235-vp99",
+    "message": "axios: Axios vulnerable to Server-Side Request Forgery (<0.21.1)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-918"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-wf5p-g6vw-rhxx",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-wf5p-g6vw-rhxx",
+    "message": "axios: Axios Cross-Site Request Forgery Vulnerability (>=0.8.1 <0.28.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-352"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-cph5-m8f7-6c5x",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-cph5-m8f7-6c5x",
+    "message": "axios: axios Inefficient Regular Expression Complexity vulnerability (<0.21.2)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-400",
+      "CWE-1333"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-jr5f-v2jv-69x6",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-jr5f-v2jv-69x6",
+    "message": "axios: axios Requests Vulnerable To Possible SSRF and Credential Leakage via Absolute URL (<0.30.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-918"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-3p68-rc4w-qgx5",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-3p68-rc4w-qgx5",
+    "message": "axios: Axios has a NO_PROXY Hostname Normalization Bypass that Leads to SSRF (<0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-441",
+      "CWE-918"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-w9j2-pvgh-6h63",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-w9j2-pvgh-6h63",
+    "message": "axios: Axios: Authentication Bypass via Prototype Pollution Gadget in `validateStatus` Merge Strategy (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-287",
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-pmwg-cvhr-8vh7",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-pmwg-cvhr-8vh7",
+    "message": "axios: Axios: Incomplete Fix for CVE-2025-62718 — NO_PROXY Protection Bypassed via RFC 1122 Loopback Subnet (127.0.0.0/8) in Axios 1.15.0 (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-183",
+      "CWE-441",
+      "CWE-918"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-xhjh-pmcv-23jw",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-xhjh-pmcv-23jw",
+    "message": "axios: Axios: Null Byte Injection via Reverse-Encoding in AxiosURLSearchParams (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "low",
+    "confidence": "high",
+    "cwe": [
+      "CWE-116",
+      "CWE-626"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-m7pr-hjqh-92cm",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-m7pr-hjqh-92cm",
+    "message": "axios: Axios: no_proxy bypass via IP alias allows SSRF (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-918"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-5c9x-8gcm-mpgx",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-5c9x-8gcm-mpgx",
+    "message": "axios: Axios' HTTP adapter-streamed uploads bypass maxBodyLength when maxRedirects: 0 (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-770"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-vf2m-468p-8v99",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-vf2m-468p-8v99",
+    "message": "axios: Axios: HTTP adapter streamed responses bypass maxContentLength (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-770"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-pf86-5x62-jrwf",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-pf86-5x62-jrwf",
+    "message": "axios: Axios: Prototype Pollution Gadgets - Response Tampering, Data Exfiltration, and Request Hijacking (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-6chq-wfr3-2hj9",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-6chq-wfr3-2hj9",
+    "message": "axios: Axios: Header Injection via Prototype Pollution (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-113",
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-xx6v-rp6x-q39c",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-xx6v-rp6x-q39c",
+    "message": "axios: Axios: XSRF Token Cross-Origin Leakage via Prototype Pollution Gadget in `withXSRFToken` Boolean Coercion (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-183",
+      "CWE-201"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-43fc-jf86-j433",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-43fc-jf86-j433",
+    "message": "axios: Axios is Vulnerable to Denial of Service via __proto__ Key in mergeConfig (<=0.30.2)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-754",
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-fvcv-3m26-pcqx",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-fvcv-3m26-pcqx",
+    "message": "axios: Axios has Unrestricted Cloud Metadata Exfiltration via Header Injection Chain (<0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-113",
+      "CWE-444",
+      "CWE-918"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-62hf-57xw-28j9",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-62hf-57xw-28j9",
+    "message": "axios: Axios: unbounded recursion in toFormData causes DoS via deeply nested request data (<=0.31.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-674"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-hfxv-24rg-xrqf",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-hfxv-24rg-xrqf",
+    "message": "axios: Axios: Regular Expression Denial of Service (ReDoS) via Cookie Name Injection (<=0.31.1)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-400",
+      "CWE-1333"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-p92q-9vqr-4j8v",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-p92q-9vqr-4j8v",
+    "message": "axios: Axios: Proxy-Authorization Credential Leak to Origin Server Across HTTP-to-HTTPS Redirect in Axios Node.js HTTP Adapter (<=0.31.1)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-201"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-j5f8-grm9-p9fc",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-j5f8-grm9-p9fc",
+    "message": "axios: Axios: Proxy-Authorization header leaks to redirect target when proxy is re-evaluated to direct connection (<=0.31.1)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-200"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-3g43-6gmg-66jw",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-3g43-6gmg-66jw",
+    "message": "axios: axios Vulnerable to Credential Theft and Response Hijacking via Prototype Pollution Gadget in Config Merge (>=0.19.0 <0.31.1)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-94",
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-898c-q2cr-xwhg",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-898c-q2cr-xwhg",
+    "message": "axios: axios has DoS & Header Injection via Prototype Pollution Read-Side Gadgets in axios merge functions (<=0.31.1)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-pjwm-pj3p-43mv",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-pjwm-pj3p-43mv",
+    "message": "axios: axios's shouldBypassProxy does not recognize IPv4-mapped IPv6 addresses, allowing NO_PROXY bypass (incomplete fix for CVE-2025-62718) (<=0.31.1)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-289",
+      "CWE-918"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-mmx7-hfxf-jppx",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-mmx7-hfxf-jppx",
+    "message": "axios: Axios: Prototype pollution gadgets can alter axios request construction (<0.33.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:axios:GHSA-7q8q-rj6j-mhjq",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-7q8q-rj6j-mhjq",
+    "message": "axios: Axios: Nested axios option objects can consume polluted prototype values (>=0.8.0 <0.33.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "axios",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:glob:GHSA-c6wh-w8c3-cv3g",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-c6wh-w8c3-cv3g",
+    "message": "glob: Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces (<=14.0.5)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-20",
+      "CWE-693"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "glob",
+    "match": "unmatched",
+    "verdict": "tp-extra",
+    "triageNote": "Real advisory in `glob`, a transitive dev-tooling dependency. Not shipped in the app and not reachable from user input, so practical risk is low; fix by upgrading the parent dev dependency."
+  },
+  {
+    "id": "npm-audit:jsonwebtoken:GHSA-8cf7-32gw-wr33",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-8cf7-32gw-wr33",
+    "message": "jsonwebtoken: jsonwebtoken unrestricted key type could lead to legacy keys usage  (<=8.5.1)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-327"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "jsonwebtoken",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:jsonwebtoken:GHSA-hjrf-2m68-5959",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-hjrf-2m68-5959",
+    "message": "jsonwebtoken: jsonwebtoken's insecure implementation of key retrieval function could lead to Forgeable Public/Private Tokens from RSA to HMAC (<=8.5.1)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-287",
+      "CWE-1259"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "jsonwebtoken",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:jsonwebtoken:GHSA-qwph-4952-7xr6",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-qwph-4952-7xr6",
+    "message": "jsonwebtoken: jsonwebtoken vulnerable to signature validation bypass due to insecure default algorithm in jwt.verify() (<9.0.0)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-287",
+      "CWE-327",
+      "CWE-347"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "jsonwebtoken",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:lodash:GHSA-35jh-r3h4-6jhm",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-35jh-r3h4-6jhm",
+    "message": "lodash: Command Injection in lodash (<4.17.21)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-77",
+      "CWE-94"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "lodash",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:lodash:GHSA-p6mc-m468-83gw",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-p6mc-m468-83gw",
+    "message": "lodash: Prototype Pollution in lodash (>=3.7.0 <4.17.19)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-770",
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "lodash",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:lodash:GHSA-29mw-wpgm-hmr9",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-29mw-wpgm-hmr9",
+    "message": "lodash: Regular Expression Denial of Service (ReDoS) in lodash (>=4.0.0 <4.17.21)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-400",
+      "CWE-1333"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "lodash",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:lodash:GHSA-r5fr-rjxr-66jc",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-r5fr-rjxr-66jc",
+    "message": "lodash: lodash vulnerable to Code Injection via `_.template` imports key names (>=4.0.0 <=4.17.23)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-94"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "lodash",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  },
+  {
+    "id": "npm-audit:lodash:GHSA-xxjr-mmjv-4gpg",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-xxjr-mmjv-4gpg",
+    "message": "lodash: Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions (>=4.0.0 <=4.17.22)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-1321"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "lodash",
+    "match": "tp",
+    "entryId": "VULN-23",
+    "verdict": "tp"
+  }
+]

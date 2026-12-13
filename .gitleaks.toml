@@ -1,6 +1,12 @@
-# Extends the default Gitleaks ruleset. Nothing is allowlisted on purpose: the fake secrets
-# in this repository are ground truth for the study (VULN-08, VULN-21, VULN-22).
+# Extends the default Gitleaks ruleset. The fake secrets in this repository are ground truth
+# for the study (VULN-08, VULN-21, VULN-22), so no source file is allowlisted.
 title = "react-sast gitleaks config"
 
 [extend]
 useDefault = true
+
+# Generated scan snapshots only contain advisory IDs (GHSA-xxxx-xxxx-xxxx) that the generic
+# API key rule mistakes for secrets; they are tool output, not source code.
+[[allowlists]]
+description = "Generated scan snapshots"
+paths = ['''^reports/snapshots/''']

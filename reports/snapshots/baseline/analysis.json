@@ -1,0 +1,299 @@
+{
+  "perTool": [
+    {
+      "tool": "semgrep",
+      "total": 11,
+      "tp": 9,
+      "tpExtra": 0,
+      "fpDecoy": 2,
+      "fpOther": 0,
+      "unreviewed": 0,
+      "bySeverity": {
+        "critical": 0,
+        "high": 5,
+        "medium": 6,
+        "low": 0,
+        "info": 0
+      },
+      "detected": [
+        "VULN-03",
+        "VULN-08",
+        "VULN-10",
+        "VULN-13",
+        "VULN-15",
+        "VULN-16",
+        "VULN-19",
+        "VULN-20"
+      ],
+      "missed": [
+        "VULN-01",
+        "VULN-02",
+        "VULN-04",
+        "VULN-05",
+        "VULN-06",
+        "VULN-07",
+        "VULN-09",
+        "VULN-11",
+        "VULN-12",
+        "VULN-14",
+        "VULN-17",
+        "VULN-18",
+        "VULN-21",
+        "VULN-22"
+      ],
+      "scopeTotal": 22,
+      "recall": 0.36363636363636365,
+      "precision": 0.8181818181818182
+    },
+    {
+      "tool": "semgrep-custom",
+      "total": 6,
+      "tp": 6,
+      "tpExtra": 0,
+      "fpDecoy": 0,
+      "fpOther": 0,
+      "unreviewed": 0,
+      "bySeverity": {
+        "critical": 0,
+        "high": 2,
+        "medium": 4,
+        "low": 0,
+        "info": 0
+      },
+      "detected": [
+        "VULN-07",
+        "VULN-09",
+        "VULN-10",
+        "VULN-11",
+        "VULN-17",
+        "VULN-20"
+      ],
+      "missed": [
+        "VULN-01",
+        "VULN-02",
+        "VULN-03",
+        "VULN-04",
+        "VULN-05",
+        "VULN-06",
+        "VULN-12",
+        "VULN-13",
+        "VULN-14",
+        "VULN-15",
+        "VULN-16",
+        "VULN-18",
+        "VULN-19"
+      ],
+      "scopeTotal": 19,
+      "recall": 0.3157894736842105,
+      "precision": 1
+    },
+    {
+      "tool": "eslint",
+      "total": 13,
+      "tp": 11,
+      "tpExtra": 0,
+      "fpDecoy": 2,
+      "fpOther": 0,
+      "unreviewed": 0,
+      "bySeverity": {
+        "critical": 0,
+        "high": 6,
+        "medium": 3,
+        "low": 4,
+        "info": 0
+      },
+      "detected": [
+        "VULN-01",
+        "VULN-04",
+        "VULN-05",
+        "VULN-06",
+        "VULN-12",
+        "VULN-18",
+        "VULN-19"
+      ],
+      "missed": [
+        "VULN-02",
+        "VULN-03",
+        "VULN-07",
+        "VULN-09",
+        "VULN-10",
+        "VULN-11",
+        "VULN-13",
+        "VULN-14",
+        "VULN-15",
+        "VULN-16",
+        "VULN-17",
+        "VULN-20"
+      ],
+      "scopeTotal": 19,
+      "recall": 0.3684210526315789,
+      "precision": 0.8461538461538461
+    },
+    {
+      "tool": "gitleaks",
+      "total": 4,
+      "tp": 4,
+      "tpExtra": 0,
+      "fpDecoy": 0,
+      "fpOther": 0,
+      "unreviewed": 0,
+      "bySeverity": {
+        "critical": 0,
+        "high": 4,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "detected": [
+        "VULN-08",
+        "VULN-21",
+        "VULN-22"
+      ],
+      "missed": [],
+      "scopeTotal": 3,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "tool": "npm-audit",
+      "total": 34,
+      "tp": 33,
+      "tpExtra": 1,
+      "fpDecoy": 0,
+      "fpOther": 0,
+      "unreviewed": 0,
+      "bySeverity": {
+        "critical": 0,
+        "high": 15,
+        "medium": 18,
+        "low": 1,
+        "info": 0
+      },
+      "detected": [
+        "VULN-23"
+      ],
+      "missed": [],
+      "scopeTotal": 1,
+      "recall": 1,
+      "precision": 1
+    }
+  ],
+  "combined": {
+    "detected": [
+      "VULN-01",
+      "VULN-03",
+      "VULN-04",
+      "VULN-05",
+      "VULN-06",
+      "VULN-07",
+      "VULN-08",
+      "VULN-09",
+      "VULN-10",
+      "VULN-11",
+      "VULN-12",
+      "VULN-13",
+      "VULN-15",
+      "VULN-16",
+      "VULN-17",
+      "VULN-18",
+      "VULN-19",
+      "VULN-20",
+      "VULN-21",
+      "VULN-22",
+      "VULN-23"
+    ],
+    "missed": [
+      "VULN-02",
+      "VULN-14"
+    ],
+    "recall": 0.9130434782608695,
+    "total": 23
+  },
+  "coverage": {
+    "VULN-01": [
+      "eslint"
+    ],
+    "VULN-02": [],
+    "VULN-03": [
+      "semgrep"
+    ],
+    "VULN-04": [
+      "eslint"
+    ],
+    "VULN-05": [
+      "eslint"
+    ],
+    "VULN-06": [
+      "eslint"
+    ],
+    "VULN-07": [
+      "semgrep-custom"
+    ],
+    "VULN-08": [
+      "semgrep",
+      "gitleaks"
+    ],
+    "VULN-09": [
+      "semgrep-custom"
+    ],
+    "VULN-10": [
+      "semgrep",
+      "semgrep-custom"
+    ],
+    "VULN-11": [
+      "semgrep-custom"
+    ],
+    "VULN-12": [
+      "eslint"
+    ],
+    "VULN-13": [
+      "semgrep"
+    ],
+    "VULN-14": [],
+    "VULN-15": [
+      "semgrep"
+    ],
+    "VULN-16": [
+      "semgrep"
+    ],
+    "VULN-17": [
+      "semgrep-custom"
+    ],
+    "VULN-18": [
+      "eslint"
+    ],
+    "VULN-19": [
+      "semgrep",
+      "eslint"
+    ],
+    "VULN-20": [
+      "semgrep",
+      "semgrep-custom"
+    ],
+    "VULN-21": [
+      "gitleaks"
+    ],
+    "VULN-22": [
+      "gitleaks"
+    ],
+    "VULN-23": [
+      "npm-audit"
+    ]
+  },
+  "decoyHits": {
+    "SAFE-01": [
+      "eslint"
+    ],
+    "SAFE-02": [
+      "eslint"
+    ],
+    "SAFE-03": [],
+    "SAFE-04": [
+      "semgrep"
+    ],
+    "SAFE-05": [],
+    "SAFE-06": [
+      "semgrep"
+    ]
+  }
+}

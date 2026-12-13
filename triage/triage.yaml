@@ -1,0 +1,12 @@
+# Manual triage of findings that are NOT covered by the ground truth (ground-truth/vulns.yaml).
+# Findings that match a VULN-XX marker are true positives and findings that match a SAFE-XX
+# decoy are false positives automatically, so only the remaining findings need a verdict here.
+#
+# verdict: tp -> real issue that was not seeded on purpose
+#          fp -> false positive
+# Optional narrowing: file, line (otherwise applies to every finding of that tool + rule).
+
+- tool: npm-audit
+  rule: GHSA-c6wh-w8c3-cv3g
+  verdict: tp
+  note: Real advisory in `glob`, a transitive dev-tooling dependency. Not shipped in the app and not reachable from user input, so practical risk is low; fix by upgrading the parent dev dependency.
