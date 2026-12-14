@@ -7,6 +7,7 @@ flowchart LR
     subgraph Trigger
         P[push to main] --> W
         PR[pull request] --> W
+        M[manual dispatch] --> W
     end
     W[GitHub Actions: security.yml]
 
@@ -15,21 +16,21 @@ flowchart LR
     W --> E[ESLint<br/>security + react plugins]
     W --> D[npm audit]
 
-    G -- SARIF --> SEC[(Security tab<br/>1 category per tool)]
-    S -- SARIF --> SEC
-    E -- SARIF --> SEC
+    G -- SARIF upload --> SEC[(Security tab<br/>categories: gitleaks, semgrep,<br/>eslint, npm-audit)]
+    S -- SARIF upload --> SEC
+    E -- SARIF upload --> SEC
 
     G -- artifact --> R
     S -- artifact --> R
     E -- artifact --> R
     D -- JSON artifact --> R
 
-    R[tools/report<br/>normalize -> match -> metrics] --> SEC
+    R[gate job: tools/report<br/>normalize -> analyze -> render] -- npm-audit SARIF upload --> SEC
     GT[(ground-truth/vulns.yaml<br/>triage/triage.yaml)] --> R
-    BL[(baseline snapshot)] --> GATE
-    R --> GATE{Security gate<br/>High/Critical, not FP}
-    GATE -- PR: new findings --> FAIL[block merge]
-    GATE -- main: warn --> OK[summary only]
+    BL[(baseline snapshot)] --> R
+    R --> GATE{Security gate<br/>High/Critical, not FP,<br/>new vs baseline}
+    GATE -- PR: enforce --> FAIL[fail check, block merge]
+    GATE -- push to main: warn --> OK[summary only]
 ```
 
 ## Data flow in `tools/report`
@@ -41,7 +42,12 @@ flowchart LR
    true positive, a `SAFE-XX` marker a false positive, file/package-level entries cover secrets and dependencies.
    The rest is triaged through `triage/triage.yaml`. Outputs per-tool precision, recall and a coverage matrix.
 3. **render**: writes `docs/vulnerability-catalog.md` and `docs/midterm-findings.md`.
-4. **gate**: blocks on High/Critical findings that are not false positives.
+4. **gate**: counts High/Critical findings that are not false positives and, when `GATE_BASELINE` is set (always in CI),
+   are not in the baseline snapshot. `GATE_MODE=enforce` (pull requests) exits 1 on any such finding; `warn` (pushes to
+   `main`) only prints the summary.
+
+SARIF upload is skipped for pull requests from forks (their token cannot write `security-events`); scanning and the
+gate still run.
 
 ## Design decisions
 
@@ -60,6 +66,8 @@ flowchart LR
 ## Limitations to mention when interpreting results
 
 - `semgrep-custom` rules were written after the ground truth was known, so its recall is optimistic.
+- The baseline snapshot and `triage/triage.yaml` are read from the PR's own checkout, so a PR could edit them to bypass
+  the gate. Protect them with CODEOWNERS or required review if the gate is used for real.
 - Semgrep and ESLint cannot see Git history; a secret that was committed and deleted (VULN-21) is only visible to Gitleaks.
 - Registry rule updates can introduce new findings relative to the baseline; refresh the baseline deliberately
   (`npx tsx tools/report/src/cli.ts snapshot baseline`).
