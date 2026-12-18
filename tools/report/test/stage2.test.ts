@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compareSnapshots } from '../src/compare';
 import { evaluateGate } from '../src/gate';
+import { summarizeTrivyImage } from '../src/images';
 import { classify, matchFinding } from '../src/match';
 import { computeAnalysis } from '../src/metrics';
 import { parseCodeql, parseHadolint, parseOsv, parseTrivy } from '../src/normalize';
@@ -120,6 +121,20 @@ describe('remediated catalog entries', () => {
     expect(analysis.perTool.map((m) => m.tool)).toEqual(['eslint', 'hadolint']);
     expect(analysis.perTool[0]).toMatchObject({ residual: 1, tp: 0 });
     expect(analysis.combined).toMatchObject({ total: 0, recall: 0 });
+  });
+});
+
+describe('summarizeTrivyImage', () => {
+  it('counts HIGH/CRITICAL vulnerabilities across results and how many have a fix', () => {
+    const report = {
+      Results: [
+        { Vulnerabilities: [{ Severity: 'CRITICAL', FixedVersion: '1.2' }, { Severity: 'HIGH' }] },
+        { Vulnerabilities: [{ Severity: 'HIGH', FixedVersion: '3' }] },
+        { Target: 'no vulnerabilities key' },
+      ],
+    };
+    expect(summarizeTrivyImage(report)).toEqual({ critical: 1, high: 2, fixable: 2 });
+    expect(summarizeTrivyImage({})).toEqual({ critical: 0, high: 0, fixable: 0 });
   });
 });
 

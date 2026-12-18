@@ -1,9 +1,17 @@
 import type { Analysis } from './metrics.js';
+import type { ImageSummary } from './images.js';
 import type { CatalogEntry, ClassifiedFinding, Tool } from './types.js';
 
 interface Snapshot {
   classified: ClassifiedFinding[];
   analysis: Analysis;
+  images?: Record<string, ImageSummary>;
+}
+
+export interface ImageDelta {
+  image: string;
+  before?: ImageSummary;
+  after?: ImageSummary;
 }
 
 export interface ToolDelta {
@@ -34,6 +42,8 @@ export interface Comparison {
   // After-scan findings that are not in the ground truth and not triaged as false positives.
   newFindings: ClassifiedFinding[];
   unreviewed: number;
+  // Container image CVE counts (Trivy image scan), when both snapshots have them.
+  images: ImageDelta[];
 }
 
 const isBlocking = (f: ClassifiedFinding) => (f.severity === 'high' || f.severity === 'critical') && f.verdict !== 'fp';
@@ -79,5 +89,10 @@ export function compareSnapshots(before: Snapshot, after: Snapshot, catalog: Cat
       (f) => f.match === 'unmatched' && f.verdict !== 'fp' && !beforeIds.has(f.id),
     ),
     unreviewed: after.classified.filter((f) => f.verdict === 'unreviewed').length,
+    images: [...new Set([...Object.keys(before.images ?? {}), ...Object.keys(after.images ?? {})])].map((image) => ({
+      image,
+      before: before.images?.[image],
+      after: after.images?.[image],
+    })),
   };
 }

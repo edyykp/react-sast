@@ -8,6 +8,7 @@ import { computeAnalysis, type Analysis } from './metrics.js';
 import { parseCodeql, parseEslint, parseGitleaks, parseHadolint, parseNpmAudit, parseOsv, parseSemgrep, parseTrivy, toSarif } from './normalize.js';
 import { renderCatalog, renderComparison, renderFindings } from './render.js';
 import { compareSnapshots } from './compare.js';
+import { summarizeTrivyImage, type ImageSummary } from './images.js';
 import type { ClassifiedFinding, Finding, Tool } from './types.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -123,15 +124,24 @@ function snapshot(name: string): void {
   for (const f of ['findings.json', 'classified.json', 'analysis.json', 'tools.json']) {
     copyFileSync(path.join(REPORTS, f), path.join(dir, f));
   }
+  // Container image CVE counts are not findings (they do not feed the gate); keep them next to the snapshot.
+  const images: Record<string, ImageSummary> = {};
+  for (const image of ['server', 'client']) {
+    const file = path.join(REPORTS, `trivy-image-${image}.json`);
+    if (existsSync(file)) images[image] = summarizeTrivyImage(readJson(file));
+  }
+  if (Object.keys(images).length > 0) writeJson(path.join(dir, 'images.json'), images);
   console.log(`snapshot written to ${path.relative(ROOT, dir)}`);
 }
 
 function compare(beforeName: string, afterName: string): void {
   const load = (name: string) => {
     const dir = path.join(ROOT, 'reports/snapshots', name);
+    const imagesFile = path.join(dir, 'images.json');
     return {
       classified: readJson<ClassifiedFinding[]>(path.join(dir, 'classified.json')),
       analysis: readJson<Analysis>(path.join(dir, 'analysis.json')),
+      images: existsSync(imagesFile) ? readJson<Record<string, ImageSummary>>(imagesFile) : undefined,
     };
   };
   const result = compareSnapshots(load(beforeName), load(afterName), loadCatalog(ROOT));

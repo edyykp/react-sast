@@ -5,7 +5,7 @@ import type { CatalogEntry, ClassifiedFinding, Tool } from './types.js';
 
 const pct = (v: number | null) => (v === null ? 'n/a' : `${(v * 100).toFixed(0)}%`);
 const link = (entry: CatalogEntry) => `\`${entry.file}\``;
-const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const cell = (s: string) => s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
 export function renderCatalog(catalog: CatalogEntry[]): string {
   const vulns = catalog.filter((e) => e.type === 'vuln');
@@ -209,5 +209,22 @@ export function renderComparison(c: Comparison, beforeName: string, afterName: s
         ].join('\n'),
     '',
   ];
+
+  if (c.images.length > 0) {
+    const n = (v: number | undefined) => (v === undefined ? 'n/a' : String(v));
+    lines.push(
+      '## 6. Container image vulnerabilities (Trivy image scan, HIGH/CRITICAL)',
+      '',
+      'Image CVEs are outside the ground truth, so they are reported here but do not feed the security gate.',
+      '',
+      '| Image | Critical before | Critical after | High before | High after | Fixable before | Fixable after |',
+      '|---|---:|---:|---:|---:|---:|---:|',
+      ...c.images.map(
+        (i) =>
+          `| ${i.image} | ${n(i.before?.critical)} | ${n(i.after?.critical)} | ${n(i.before?.high)} | ${n(i.after?.high)} | ${n(i.before?.fixable)} | ${n(i.after?.fixable)} |`,
+      ),
+      '',
+    );
+  }
   return lines.join('\n');
 }
