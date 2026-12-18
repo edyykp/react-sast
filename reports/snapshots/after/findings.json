@@ -138,7 +138,10 @@
     "file": "apps/server/src/routes/auth.ts",
     "line": 56,
     "severity": "medium",
-    "cwe": [],
+    "confidence": "high",
+    "cwe": [
+      "CWE-601"
+    ],
     "owasp": []
   },
   {
@@ -148,8 +151,11 @@
     "message": "The [URL](1) of this request depends on a [user-provided value](2).",
     "file": "apps/server/src/routes/tools.ts",
     "line": 50,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "critical",
+    "confidence": "high",
+    "cwe": [
+      "CWE-918"
+    ],
     "owasp": []
   },
   {
@@ -313,6 +319,22 @@
     ]
   },
   {
+    "id": "9dfaf718e69d9d75",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/server/src/legacy-config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/server/src/legacy-config.ts",
+    "line": 2,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ]
+  },
+  {
     "id": "619c0a39fea9c035",
     "tool": "gitleaks",
     "ruleId": "generic-api-key",
@@ -335,22 +357,6 @@
     "message": "generic-api-key has detected secret for file apps/client/src/lib/config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
     "file": "apps/client/src/lib/config.ts",
     "line": 4,
-    "severity": "high",
-    "confidence": "high",
-    "cwe": [
-      "CWE-798"
-    ],
-    "owasp": [
-      "A07:2021-Identification and Authentication Failures"
-    ]
-  },
-  {
-    "id": "9dfaf718e69d9d75",
-    "tool": "gitleaks",
-    "ruleId": "generic-api-key",
-    "message": "generic-api-key has detected secret for file apps/server/src/legacy-config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
-    "file": "apps/server/src/legacy-config.ts",
-    "line": 2,
     "severity": "high",
     "confidence": "high",
     "cwe": [

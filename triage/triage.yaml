@@ -83,35 +83,10 @@
   verdict: fp
   note: Helmet's Content-Security-Policy is configured explicitly (default-src 'none', frame-ancestors 'none', form-action 'none', base-uri 'none') and verified by a test on both normal and 404 responses.
 - tool: semgrep
-  rule: ajinabraham.njsscan.good.good_helmet_checks.helmet_header_dns_prefetch
-  file: apps/server/src/app.ts
-  verdict: fp
-  note: helmet() sets X-DNS-Prefetch-Control by default; verified by a test on the response headers.
-- tool: semgrep
-  rule: ajinabraham.njsscan.good.good_helmet_checks.helmet_header_hsts
-  file: apps/server/src/app.ts
-  verdict: fp
-  note: helmet() sets Strict-Transport-Security by default.
-- tool: semgrep
-  rule: ajinabraham.njsscan.good.good_helmet_checks.helmet_header_ienoopen
-  file: apps/server/src/app.ts
-  verdict: fp
-  note: helmet() sets X-Download-Options by default.
-- tool: semgrep
-  rule: ajinabraham.njsscan.good.good_helmet_checks.helmet_header_nosniff
-  file: apps/server/src/app.ts
-  verdict: fp
-  note: helmet() sets X-Content-Type-Options, verified by a test.
-- tool: semgrep
   rule: ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by
   file: apps/server/src/app.ts
   verdict: fp
   note: app.disable("x-powered-by") and helmet() both remove the header, verified by a test.
-- tool: semgrep
-  rule: ajinabraham.njsscan.good.good_helmet_checks.helmet_header_xss_filter
-  file: apps/server/src/app.ts
-  verdict: fp
-  note: The legacy X-XSS-Protection header is deliberately disabled by modern Helmet because it introduced vulnerabilities; CSP is used instead.
 
 # New helper code added by the fixes triggers generic low/medium rules.
 - tool: eslint

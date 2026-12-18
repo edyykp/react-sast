@@ -7,7 +7,7 @@
 | | Before | After |
 |---|---:|---:|
 | Findings (all tools) | 137 | 30 |
-| High/Critical findings (not triaged as false positive) | 50 | 0 |
+| High/Critical findings (not triaged as false positive) | 63 | 0 |
 | Seeded vulnerabilities fixed | 0/28 | 28/28 |
 | Seeded vulnerabilities no longer reported by any scanner | 0/28 | 19/28 |
 | Findings without a verdict | n/a | 0 |
@@ -18,7 +18,7 @@
 |---|---:|---:|---:|---:|
 | semgrep | 11 | 10 | 3 | 0 |
 | semgrep-custom | 6 | 1 | 2 | 0 |
-| codeql | 18 | 2 | 0 | 0 |
+| codeql | 18 | 2 | 13 | 0 |
 | eslint | 13 | 10 | 5 | 0 |
 | gitleaks | 5 | 5 | 5 | 0 |
 | npm-audit | 34 | 1 | 15 | 0 |

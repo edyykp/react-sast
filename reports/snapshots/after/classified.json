@@ -185,7 +185,10 @@
     "file": "apps/server/src/routes/auth.ts",
     "line": 56,
     "severity": "medium",
-    "cwe": [],
+    "confidence": "high",
+    "cwe": [
+      "CWE-601"
+    ],
     "owasp": [],
     "match": "residual",
     "entryId": "VULN-15",
@@ -200,8 +203,11 @@
     "message": "The [URL](1) of this request depends on a [user-provided value](2).",
     "file": "apps/server/src/routes/tools.ts",
     "line": 50,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "critical",
+    "confidence": "high",
+    "cwe": [
+      "CWE-918"
+    ],
     "owasp": [],
     "match": "residual",
     "entryId": "VULN-14",
@@ -411,6 +417,27 @@
     "isNew": false
   },
   {
+    "id": "9dfaf718e69d9d75",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/server/src/legacy-config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/server/src/legacy-config.ts",
+    "line": 2,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "residual",
+    "entryId": "VULN-21",
+    "verdict": "accepted",
+    "isNew": true,
+    "triageNote": "Only present in Git history (the file was deleted in a later commit). Token revoked; history is not rewritten."
+  },
+  {
     "id": "619c0a39fea9c035",
     "tool": "gitleaks",
     "ruleId": "generic-api-key",
@@ -451,27 +478,6 @@
     "verdict": "accepted",
     "isNew": true,
     "triageNote": "Only present in Git history (the old client API key). Key removed from the bundle and rotated; history is not rewritten."
-  },
-  {
-    "id": "9dfaf718e69d9d75",
-    "tool": "gitleaks",
-    "ruleId": "generic-api-key",
-    "message": "generic-api-key has detected secret for file apps/server/src/legacy-config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
-    "file": "apps/server/src/legacy-config.ts",
-    "line": 2,
-    "severity": "high",
-    "confidence": "high",
-    "cwe": [
-      "CWE-798"
-    ],
-    "owasp": [
-      "A07:2021-Identification and Authentication Failures"
-    ],
-    "match": "residual",
-    "entryId": "VULN-21",
-    "verdict": "accepted",
-    "isNew": true,
-    "triageNote": "Only present in Git history (the file was deleted in a later commit). Token revoked; history is not rewritten."
   },
   {
     "id": "82bcaa077c9353ca",

@@ -28,7 +28,7 @@ All tools combined detect **0/0** seeded vulnerabilities (0%).
 |---|---:|---:|---:|---:|---:|
 | semgrep | 0 | 3 | 5 | 2 | 0 |
 | semgrep-custom | 0 | 0 | 1 | 0 | 0 |
-| codeql | 0 | 0 | 2 | 0 | 0 |
+| codeql | 1 | 0 | 1 | 0 | 0 |
 | eslint | 0 | 1 | 2 | 7 | 0 |
 | gitleaks | 0 | 5 | 0 | 0 | 0 |
 | npm-audit | 0 | 0 | 1 | 0 | 0 |
@@ -72,7 +72,7 @@ None.
 | semgrep | `ajinabraham.njsscan.redirect.open_redirect.express_open_redirect` | apps/server/src/routes/auth.ts:54 | high | residual (VULN-15) | fp | The redirect argument goes through safeRedirectTarget(), which only returns site-relative paths. The rule cannot follow the sanitizer. |
 | semgrep | `javascript.express.security.audit.express-res-sendfile.express-res-sendfile` | apps/server/src/routes/tools.ts:39 | medium | residual (VULN-13) | fp | The path is resolved and verified to be inside the files directory (resolveInside) before sendFile; covered by a test. This is the audit rule firing on any sendFile call. |
 | codeql | `js/server-side-unvalidated-url-redirection` | apps/server/src/routes/auth.ts:56 | medium | residual (VULN-15) | fp | The value passes through safeRedirectTarget(), which only returns site-relative paths. CodeQL does not follow the helper's startsWith checks. |
-| codeql | `js/request-forgery` | apps/server/src/routes/tools.ts:50 | medium | residual (VULN-14) | fp | The URL is validated by parseAllowedUrl (http(s) only, hostname allowlist, no credentials) and requested without redirects. CodeQL does not model hostname allowlists as a sanitizer for request-forgery. |
+| codeql | `js/request-forgery` | apps/server/src/routes/tools.ts:50 | critical | residual (VULN-14) | fp | The URL is validated by parseAllowedUrl (http(s) only, hostname allowlist, no credentials) and requested without redirects. CodeQL does not model hostname allowlists as a sanitizer for request-forgery. |
 | eslint | `security/detect-object-injection` | apps/client/src/components/Formatter.tsx:18 | low | residual (VULN-05) | fp | The key is typed as keyof TRANSFORMS and chosen from a fixed dropdown, so it cannot be attacker-controlled. |
 | eslint | `security/detect-unsafe-regex` | apps/client/src/lib/calc.ts:3 | medium | extra | fp | The tokenizer regex has no nested or overlapping quantifiers and runs on a short expression. |
 | eslint | `security/detect-object-injection` | apps/client/src/lib/calc.ts:6 | low | extra | fp | Indexing the token array with an integer cursor, no user-controlled property name. |
@@ -81,9 +81,9 @@ None.
 | eslint | `security/detect-possible-timing-attacks` | apps/client/src/lib/calc.ts:17 | low | extra | fp | Comparing arithmetic operator tokens, not secrets. |
 | eslint | `security/detect-possible-timing-attacks` | apps/client/src/lib/calc.ts:18 | low | extra | fp | Comparing arithmetic operator tokens, not secrets. |
 | eslint | `security/detect-object-injection` | apps/client/src/lib/calc.ts:44 | low | extra | fp | Indexing the token array with an integer cursor, no user-controlled property name. |
+| gitleaks | `generic-api-key` | apps/server/src/legacy-config.ts:2 | high | residual (VULN-21) | accepted | Only present in Git history (the file was deleted in a later commit). Token revoked; history is not rewritten. |
 | gitleaks | `generic-api-key` | apps/server/Dockerfile:11 | high | residual (VULN-26) | accepted | Only present in Git history. The old Dockerfile had the secret in ENV; the line number refers to that old commit, not the current file. Secret rotated. |
 | gitleaks | `generic-api-key` | apps/client/src/lib/config.ts:4 | high | residual (VULN-08) | accepted | Only present in Git history (the old client API key). Key removed from the bundle and rotated; history is not rewritten. |
-| gitleaks | `generic-api-key` | apps/server/src/legacy-config.ts:2 | high | residual (VULN-21) | accepted | Only present in Git history (the file was deleted in a later commit). Token revoked; history is not rewritten. |
 | gitleaks | `generic-api-key` | apps/server/.env:3 | high | residual (VULN-22) | accepted | Only present in Git history (the deleted .env). Credentials rotated; history is not rewritten. |
 | gitleaks | `generic-api-key` | apps/server/.env:4 | high | residual (VULN-22) | accepted | Only present in Git history (the deleted .env). Credentials rotated; history is not rewritten. |
 | npm-audit | `GHSA-c6wh-w8c3-cv3g` | package-lock.json:0 | medium | extra | tp-extra | Real advisory in `glob`, a transitive dev-tooling dependency. Not shipped in the app and not reachable from user input, so practical risk is low; fix by upgrading the parent dev dependency. |
