@@ -4,10 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { loadCatalog, loadTriage } from './catalog.js';
 import { evaluateGate, gateSummary, type GateMode } from './gate.js';
 import { classify } from './match.js';
-import { computeAnalysis } from './metrics.js';
-import { parseEslint, parseGitleaks, parseNpmAudit, parseSemgrep, toSarif } from './normalize.js';
-import { renderCatalog, renderFindings } from './render.js';
-import type { ClassifiedFinding, Finding } from './types.js';
+import { computeAnalysis, type Analysis } from './metrics.js';
+import { parseCodeql, parseEslint, parseGitleaks, parseHadolint, parseNpmAudit, parseOsv, parseSemgrep, parseTrivy, toSarif } from './normalize.js';
+import { renderCatalog, renderComparison, renderFindings } from './render.js';
+import { compareSnapshots } from './compare.js';
+import type { ClassifiedFinding, Finding, Tool } from './types.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const REPORTS = path.resolve(ROOT, process.env.REPORTS_DIR ?? 'reports');
@@ -29,26 +30,40 @@ function loadIfPresent(name: string, tool: string): unknown | undefined {
 
 function normalize(): Finding[] {
   const findings: Finding[] = [];
+  // A tool counts as having run when its output file exists, even if it reported nothing.
+  const ran: Tool[] = [];
 
-  const semgrep = loadIfPresent('semgrep.sarif', 'semgrep');
-  if (semgrep) findings.push(...parseSemgrep(semgrep, ROOT));
+  const run = (file: string, tool: Tool, parse: (data: any) => Finding[], extra: Tool[] = []) => {
+    const data = loadIfPresent(file, tool);
+    if (!data) return;
+    ran.push(tool, ...extra);
+    findings.push(...parse(data));
+  };
 
-  const eslint = loadIfPresent('eslint.sarif', 'eslint');
-  if (eslint) findings.push(...parseEslint(eslint, ROOT));
-
-  const gitleaks = loadIfPresent('gitleaks.sarif', 'gitleaks');
-  if (gitleaks) findings.push(...parseGitleaks(gitleaks, ROOT));
-
-  const audit = loadIfPresent('npm-audit.json', 'npm-audit');
-  if (audit) {
-    const npm = parseNpmAudit(audit);
+  // Semgrep results are split into registry rules and our own custom rules.
+  run('semgrep.sarif', 'semgrep', (d) => parseSemgrep(d, ROOT), ['semgrep-custom']);
+  run('codeql.sarif', 'codeql', (d) => parseCodeql(d, ROOT));
+  run('eslint.sarif', 'eslint', (d) => parseEslint(d, ROOT));
+  run('gitleaks.sarif', 'gitleaks', (d) => parseGitleaks(d, ROOT));
+  run('npm-audit.json', 'npm-audit', (d) => {
+    const npm = parseNpmAudit(d);
     writeJson(path.join(REPORTS, 'npm-audit.sarif'), toSarif(npm, 'npm-audit'));
-    findings.push(...npm);
-  }
+    return npm;
+  });
+  run('osv.sarif', 'osv', (d) => parseOsv(d));
+  run('hadolint.sarif', 'hadolint', (d) => parseHadolint(d, ROOT));
+  run('trivy.sarif', 'trivy', (d) => parseTrivy(d, ROOT));
 
   writeJson(path.join(REPORTS, 'findings.json'), findings);
-  console.log(`normalized ${findings.length} findings`);
+  writeJson(path.join(REPORTS, 'tools.json'), ran);
+  console.log(`normalized ${findings.length} findings from ${ran.filter((t) => t !== 'semgrep-custom').join(', ')}`);
   return findings;
+}
+
+function loadTools(findings: Finding[]): Tool[] {
+  const file = path.join(REPORTS, 'tools.json');
+  if (existsSync(file)) return readJson<Tool[]>(file);
+  return [...new Set(findings.map((f) => f.tool))];
 }
 
 function baselineIds(): Set<string> | undefined {
@@ -62,7 +77,7 @@ function baselineIds(): Set<string> | undefined {
 function analyze(findings: Finding[]): ClassifiedFinding[] {
   const catalog = loadCatalog(ROOT);
   const classified = classify(findings, catalog, loadTriage(ROOT), baselineIds());
-  const analysis = computeAnalysis(classified, catalog);
+  const analysis = computeAnalysis(classified, catalog, loadTools(findings));
   writeJson(path.join(REPORTS, 'classified.json'), classified);
   writeJson(path.join(REPORTS, 'analysis.json'), analysis);
 
@@ -85,11 +100,12 @@ function analyze(findings: Finding[]): ClassifiedFinding[] {
 
 function render(classified: ClassifiedFinding[]): void {
   const catalog = loadCatalog(ROOT);
-  const analysis = computeAnalysis(classified, catalog);
+  const analysis = computeAnalysis(classified, catalog, loadTools(classified));
+  const findingsDoc = process.env.FINDINGS_DOC ?? 'docs/scan-findings.md';
   mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
   writeFileSync(path.join(ROOT, 'docs/vulnerability-catalog.md'), renderCatalog(catalog));
-  writeFileSync(path.join(ROOT, 'docs/midterm-findings.md'), renderFindings(analysis, classified, catalog));
-  console.log('rendered docs/vulnerability-catalog.md and docs/midterm-findings.md');
+  writeFileSync(path.join(ROOT, findingsDoc), renderFindings(analysis, classified, catalog));
+  console.log(`rendered docs/vulnerability-catalog.md and ${findingsDoc}`);
 }
 
 function gate(classified: ClassifiedFinding[]): void {
@@ -104,10 +120,37 @@ function gate(classified: ClassifiedFinding[]): void {
 function snapshot(name: string): void {
   const dir = path.join(ROOT, 'reports/snapshots', name);
   mkdirSync(dir, { recursive: true });
-  for (const f of ['findings.json', 'classified.json', 'analysis.json']) {
+  for (const f of ['findings.json', 'classified.json', 'analysis.json', 'tools.json']) {
     copyFileSync(path.join(REPORTS, f), path.join(dir, f));
   }
   console.log(`snapshot written to ${path.relative(ROOT, dir)}`);
+}
+
+function compare(beforeName: string, afterName: string): void {
+  const load = (name: string) => {
+    const dir = path.join(ROOT, 'reports/snapshots', name);
+    return {
+      classified: readJson<ClassifiedFinding[]>(path.join(dir, 'classified.json')),
+      analysis: readJson<Analysis>(path.join(dir, 'analysis.json')),
+    };
+  };
+  const result = compareSnapshots(load(beforeName), load(afterName), loadCatalog(ROOT));
+  const out = process.env.COMPARE_DOC ?? 'docs/remediation-results.md';
+  writeFileSync(path.join(ROOT, out), renderComparison(result, beforeName, afterName));
+  console.log(`rendered ${out}`);
+  console.table(
+    result.perTool.map((t) => ({
+      tool: t.tool,
+      before: t.before,
+      after: t.after,
+      'high+crit before': t.blockingBefore,
+      'high+crit after': t.blockingAfter,
+    })),
+  );
+  console.log(
+    `seeded vulnerabilities: ${result.fixed.length}/${result.vulnTotal} with no residual findings, ` +
+      `${result.stillFlagged.length} still flagged by a scanner`,
+  );
 }
 
 const loadClassified = () => readJson<ClassifiedFinding[]>(path.join(REPORTS, 'classified.json'));
@@ -129,6 +172,9 @@ switch (command) {
   case 'snapshot':
     snapshot(process.argv[3] ?? 'baseline');
     break;
+  case 'compare':
+    compare(process.argv[3] ?? 'baseline', process.argv[4] ?? 'after');
+    break;
   case 'all': {
     const classified = analyze(normalize());
     render(classified);
@@ -136,6 +182,6 @@ switch (command) {
     break;
   }
   default:
-    console.error('usage: cli.ts <normalize|analyze|render|gate|snapshot [name]|all>');
+    console.error('usage: cli.ts <normalize|analyze|render|gate|snapshot [name]|compare [before] [after]|all>');
     process.exit(2);
 }

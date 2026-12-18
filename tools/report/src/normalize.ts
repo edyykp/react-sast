@@ -126,6 +126,108 @@ function npmSeverity(s: string): Severity {
   return 'info';
 }
 
+function scoreToSeverity(score: number): Severity {
+  if (score >= 9) return 'critical';
+  if (score >= 7) return 'high';
+  if (score >= 4) return 'medium';
+  return 'low';
+}
+
+function precisionToConfidence(p: string | undefined): Confidence | undefined {
+  if (p === 'very-high' || p === 'high') return 'high';
+  if (p === 'medium') return 'medium';
+  if (p === 'low') return 'low';
+  return undefined;
+}
+
+function cweFromTags(tags: string[]): string[] {
+  const ids = tags
+    .map((t) => /cwe[-/](\d+)/i.exec(t)?.[1])
+    .filter((x): x is string => Boolean(x))
+    .map((n) => `CWE-${Number(n)}`);
+  return [...new Set(ids)];
+}
+
+interface GenericOptions {
+  // Used when a rule has no numeric `security-severity` (e.g. Hadolint).
+  levelMap?: Partial<Record<string, Severity>>;
+}
+
+// CodeQL, Trivy and Hadolint all emit plain SARIF; severity comes from `security-severity`
+// (CVSS-like score) when the rule has one, otherwise from the result level.
+export function parseGenericSarif(
+  sarif: Json,
+  root: string,
+  tool: 'codeql' | 'trivy' | 'hadolint',
+  options: GenericOptions = {},
+): Finding[] {
+  const run = sarif.runs?.[0];
+  const rules = new Map<string, Json>((run?.tool?.driver?.rules ?? []).map((r: Json) => [r.id, r]));
+
+  return (run?.results ?? []).map((result: Json): Finding => {
+    const rule = rules.get(result.ruleId) ?? {};
+    const props = rule.properties ?? {};
+    const { uri, line } = region(result);
+    const file = toRelativePath(uri, root);
+    const score = Number(props['security-severity']);
+    const level: string = result.level ?? rule.defaultConfiguration?.level ?? 'warning';
+    const severity = Number.isFinite(score)
+      ? scoreToSeverity(score)
+      : (options.levelMap?.[level] ?? levelToSeverity(level));
+
+    return {
+      id: fingerprint(root, tool, result.ruleId, file, line),
+      tool,
+      ruleId: result.ruleId,
+      message: (result.message?.text ?? '').split('\n').find((l: string) => l.startsWith('Message:'))?.slice(9).trim()
+        || (result.message?.text ?? '').split('\n')[0],
+      file,
+      line,
+      severity,
+      confidence: precisionToConfidence(props.precision),
+      cwe: cweFromTags(props.tags ?? []),
+      owasp: [],
+    };
+  });
+}
+
+export const parseCodeql = (sarif: Json, root: string) => parseGenericSarif(sarif, root, 'codeql');
+export const parseTrivy = (sarif: Json, root: string) => parseGenericSarif(sarif, root, 'trivy');
+// Hadolint is a linter, not a security scanner: cap its severity at medium so it never blocks the gate.
+export const parseHadolint = (sarif: Json, root: string) =>
+  parseGenericSarif(sarif, root, 'hadolint', { levelMap: { error: 'medium', warning: 'medium', note: 'low' } });
+
+// OSV-Scanner reports one result per (package, vulnerability); the package is only in the message.
+export function parseOsv(sarif: Json): Finding[] {
+  const run = sarif.runs?.[0];
+  const rules = new Map<string, Json>((run?.tool?.driver?.rules ?? []).map((r: Json) => [r.id, r]));
+  const findings = new Map<string, Finding>();
+
+  for (const result of run?.results ?? []) {
+    const text: string = result.message?.text ?? '';
+    const m = /Package '(.+)@([^@']+)' is vulnerable to '([^']+)'/.exec(text);
+    if (!m) continue;
+    const [, pkg, , vuln] = m;
+    const key = `${pkg}:${vuln}`;
+    if (findings.has(key)) continue;
+    const score = Number(rules.get(result.ruleId)?.properties?.['security-severity']);
+    findings.set(key, {
+      id: `osv:${key}`,
+      tool: 'osv',
+      ruleId: vuln,
+      message: text.split('\n')[0],
+      file: 'package-lock.json',
+      line: 0,
+      severity: Number.isFinite(score) ? scoreToSeverity(score) : 'medium',
+      confidence: 'high',
+      cwe: [],
+      owasp: ['A06:2021-Vulnerable and Outdated Components'],
+      package: pkg,
+    });
+  }
+  return [...findings.values()];
+}
+
 export function parseNpmAudit(audit: Json): Finding[] {
   const findings = new Map<string, Finding>();
 

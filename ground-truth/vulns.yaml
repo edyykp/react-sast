@@ -220,6 +220,52 @@
   severity: high
   category: dep
 
+- id: VULN-24
+  type: vuln
+  title: Unpinned base image (node:latest)
+  file: apps/server/Dockerfile
+  cwe: [CWE-1104]
+  owasp: A06:2021-Vulnerable and Outdated Components
+  severity: medium
+  category: iac
+
+- id: VULN-25
+  type: vuln
+  title: Container runs as root (no USER, no HEALTHCHECK)
+  file: apps/server/Dockerfile
+  cwe: [CWE-250]
+  owasp: A05:2021-Security Misconfiguration
+  severity: high
+  category: iac
+
+- id: VULN-26
+  type: vuln
+  title: Secret baked into the image through ENV
+  file: apps/server/Dockerfile
+  cwe: [CWE-798]
+  owasp: A07:2021-Identification and Authentication Failures
+  severity: high
+  category: secret
+
+- id: VULN-27
+  type: vuln
+  title: Build hygiene - unpinned apt packages without cleanup, ADD instead of COPY
+  file: apps/server/Dockerfile
+  cwe: [CWE-1104]
+  owasp: A06:2021-Vulnerable and Outdated Components
+  severity: medium
+  category: iac
+
+- id: VULN-28
+  type: vuln
+  title: Client image on nginx:latest running as root
+  file: apps/client/Dockerfile
+  marker: false
+  cwe: [CWE-250, CWE-1104]
+  owasp: A05:2021-Security Misconfiguration
+  severity: high
+  category: iac
+
 - id: SAFE-01
   type: safe
   title: dangerouslySetInnerHTML with DOMPurify.sanitize

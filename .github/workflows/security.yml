@@ -127,6 +127,48 @@ jobs:
           sarif_file: reports/eslint.sarif
           category: eslint
 
+  codeql:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+
+      # Upload is done explicitly below so the SARIF also reaches the report job.
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: codeql
+          output: codeql-sarif
+          upload: never
+
+      - name: Collect SARIF
+        run: |
+          mkdir -p reports
+          cp codeql-sarif/*.sarif reports/codeql.sarif
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-codeql
+          path: reports/codeql.sarif
+
+      - name: Publish to Security tab
+        if: env.CAN_UPLOAD_SARIF == 'true'
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: reports/codeql.sarif
+          category: codeql
+
   dependencies:
     name: SCA (npm audit)
     runs-on: ubuntu-latest
@@ -146,18 +188,225 @@ jobs:
           name: scan-npm-audit
           path: reports/npm-audit.json
 
-  gate:
-    name: Report and security gate
-    needs: [secrets, semgrep, eslint, dependencies]
+  osv:
+    name: SCA (OSV-Scanner)
     runs-on: ubuntu-latest
     permissions:
       contents: read
       security-events: write
     env:
-      REQUIRED_TOOLS: semgrep,eslint,gitleaks,npm-audit
+      OSV_VERSION: 2.8.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install OSV-Scanner
+        run: |
+          base="https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}"
+          curl -sSfL -O "${base}/osv-scanner_linux_amd64"
+          curl -sSfL -O "${base}/osv-scanner_SHA256SUMS"
+          sha256sum --ignore-missing -c osv-scanner_SHA256SUMS
+          chmod +x osv-scanner_linux_amd64
+          sudo mv osv-scanner_linux_amd64 /usr/local/bin/osv-scanner
+
+      - name: Scan
+        run: npm run scan:osv
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-osv
+          path: reports/osv.sarif
+
+      - name: Publish to Security tab
+        if: env.CAN_UPLOAD_SARIF == 'true'
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: reports/osv.sarif
+          category: osv
+
+  iac:
+    name: IaC (Hadolint, Trivy config)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    env:
+      HADOLINT_VERSION: 2.16.1
+      TRIVY_VERSION: 0.77.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Hadolint
+        run: |
+          base="https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}"
+          curl -sSfL -O "${base}/hadolint-linux-x86_64"
+          curl -sSfL -O "${base}/checksums.sha256"
+          sha256sum --ignore-missing -c checksums.sha256
+          chmod +x hadolint-linux-x86_64
+          sudo mv hadolint-linux-x86_64 /usr/local/bin/hadolint
+
+      - name: Install Trivy
+        run: |
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          archive="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -sSfL -O "${base}/${archive}"
+          curl -sSfL -O "${base}/trivy_${TRIVY_VERSION}_checksums.txt"
+          sha256sum --ignore-missing -c "trivy_${TRIVY_VERSION}_checksums.txt"
+          tar -xzf "${archive}" trivy
+          sudo mv trivy /usr/local/bin/trivy
+
+      - name: Scan
+        run: npm run scan:docker
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-hadolint
+          path: reports/hadolint.sarif
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-trivy
+          path: reports/trivy.sarif
+
+      - name: Publish Hadolint to Security tab
+        if: env.CAN_UPLOAD_SARIF == 'true'
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: reports/hadolint.sarif
+          category: hadolint
+
+      - name: Publish Trivy config to Security tab
+        if: env.CAN_UPLOAD_SARIF == 'true'
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: reports/trivy.sarif
+          category: trivy-config
+
+  container-image:
+    name: Container images (Trivy)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    env:
+      TRIVY_VERSION: 0.77.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Trivy
+        run: |
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          archive="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -sSfL -O "${base}/${archive}"
+          curl -sSfL -O "${base}/trivy_${TRIVY_VERSION}_checksums.txt"
+          sha256sum --ignore-missing -c "trivy_${TRIVY_VERSION}_checksums.txt"
+          tar -xzf "${archive}" trivy
+          sudo mv trivy /usr/local/bin/trivy
+
+      - name: Build images
+        run: |
+          docker build -f apps/server/Dockerfile -t react-sast-server:ci .
+          docker build -f apps/client/Dockerfile -t react-sast-client:ci .
+
+      # Image CVEs are not part of the ground truth, so they are published and summarised but do not feed the gate.
+      - name: Scan images
+        run: |
+          mkdir -p reports
+          for img in server client; do
+            trivy image --quiet --severity HIGH,CRITICAL --format json --output "reports/trivy-image-${img}.json" "react-sast-${img}:ci"
+            trivy image --quiet --severity HIGH,CRITICAL --format sarif --output "reports/trivy-image-${img}.sarif" "react-sast-${img}:ci"
+          done
+          {
+            echo "### Container image vulnerabilities (HIGH/CRITICAL)"
+            echo
+            echo "| Image | Critical | High | Fixable |"
+            echo "|---|---:|---:|---:|"
+            for img in server client; do
+              f="reports/trivy-image-${img}.json"
+              c=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL")] | length' "$f")
+              h=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="HIGH")] | length' "$f")
+              x=$(jq '[.Results[]?.Vulnerabilities[]? | select(.FixedVersion != null and .FixedVersion != "")] | length' "$f")
+              echo "| ${img} | ${c} | ${h} | ${x} |"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-image
+          path: reports/trivy-image-*.json
+
+      - name: Publish server image to Security tab
+        if: env.CAN_UPLOAD_SARIF == 'true'
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: reports/trivy-image-server.sarif
+          category: trivy-image-server
+
+      - name: Publish client image to Security tab
+        if: env.CAN_UPLOAD_SARIF == 'true'
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: reports/trivy-image-client.sarif
+          category: trivy-image-client
+
+  supply-chain:
+    name: SBOM and licenses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Generate CycloneDX SBOM
+        run: npm run sbom
+
+      - name: Check licenses against the allowlist
+        run: npm run licenses
+
+      - name: Summary
+        run: |
+          {
+            echo "### Supply chain"
+            echo
+            echo "- SBOM components (production): $(jq '.components | length' reports/sbom.cdx.json)"
+            echo "- Packages license-checked (incl. dev): $(jq 'length' reports/licenses.json)"
+            echo
+            echo "| License | Packages |"
+            echo "|---|---:|"
+            jq -r '[.[].licenses] | group_by(.) | map({l: .[0], n: length}) | sort_by(-.n)[] | "| \(.l) | \(.n) |"' reports/licenses.json
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: |
+            reports/sbom.cdx.json
+            reports/licenses.json
+
+  gate:
+    name: Report and security gate
+    needs: [secrets, semgrep, eslint, codeql, dependencies, osv, iac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    env:
+      REQUIRED_TOOLS: semgrep,eslint,gitleaks,npm-audit,codeql,osv,hadolint,trivy
       # PRs block on new High/Critical findings; pushes to the (intentionally vulnerable) main only warn.
       GATE_MODE: ${{ github.event_name == 'pull_request' && 'enforce' || 'warn' }}
-      GATE_BASELINE: reports/snapshots/baseline/findings.json
+      GATE_BASELINE: reports/snapshots/current/findings.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -188,8 +437,9 @@ jobs:
             reports/findings.json
             reports/classified.json
             reports/analysis.json
+            reports/tools.json
             reports/npm-audit.sarif
-            docs/midterm-findings.md
+            docs/scan-findings.md
             docs/vulnerability-catalog.md
 
       - name: Publish npm audit to Security tab

@@ -2,9 +2,28 @@ export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 export type Confidence = 'high' | 'medium' | 'low';
 
 // semgrep-custom = rules from .semgrep/ (written by us); semgrep = registry rulesets only.
-export type Tool = 'semgrep' | 'semgrep-custom' | 'eslint' | 'gitleaks' | 'npm-audit';
+export type Tool =
+  | 'semgrep'
+  | 'semgrep-custom'
+  | 'codeql'
+  | 'eslint'
+  | 'gitleaks'
+  | 'npm-audit'
+  | 'osv'
+  | 'hadolint'
+  | 'trivy';
 
-export const ALL_TOOLS: Tool[] = ['semgrep', 'semgrep-custom', 'eslint', 'gitleaks', 'npm-audit'];
+export const ALL_TOOLS: Tool[] = [
+  'semgrep',
+  'semgrep-custom',
+  'codeql',
+  'eslint',
+  'gitleaks',
+  'npm-audit',
+  'osv',
+  'hadolint',
+  'trivy',
+];
 
 export const SEVERITY_ORDER: Severity[] = ['critical', 'high', 'medium', 'low', 'info'];
 
@@ -23,7 +42,7 @@ export interface Finding {
   package?: string;
 }
 
-export type Category = 'client' | 'server' | 'secret' | 'dep';
+export type Category = 'client' | 'server' | 'secret' | 'dep' | 'iac';
 
 export interface CatalogEntry {
   id: string;
@@ -36,12 +55,16 @@ export interface CatalogEntry {
   owasp?: string;
   severity?: Severity;
   category: Category;
+  // `fixed` after remediation: findings that still hit the location are reported as residual.
+  status?: 'open' | 'fixed';
+  fix?: string;
   // Filled by the loader: 1-based lines containing the `VULN-XX` / `SAFE-XX` marker.
   markerLines: number[];
 }
 
 // Where a finding landed relative to the ground truth.
-export type MatchKind = 'tp' | 'fp-decoy' | 'unmatched';
+// residual = location of a vulnerability that has been fixed but a scanner still reports.
+export type MatchKind = 'tp' | 'fp-decoy' | 'residual' | 'unmatched';
 
 export type TriageVerdict = 'tp' | 'fp';
 

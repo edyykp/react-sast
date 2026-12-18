@@ -21,10 +21,17 @@
     "scan:eslint": "mkdir -p reports && (eslint apps -f @microsoft/eslint-formatter-sarif -o reports/eslint.sarif || true)",
     "scan:secrets": "mkdir -p reports && gitleaks git --config .gitleaks.toml --redact --report-format sarif --report-path reports/gitleaks.sarif --exit-code 0 .",
     "scan:deps": "mkdir -p reports && (npm audit --json > reports/npm-audit.json || true)",
-    "scan:all": "npm run scan:semgrep && npm run scan:eslint && npm run scan:secrets && npm run scan:deps",
+    "scan:osv": "mkdir -p reports && (osv-scanner scan source --lockfile package-lock.json --format sarif --output-file reports/osv.sarif || true)",
+    "scan:hadolint": "mkdir -p reports && (hadolint -f sarif apps/server/Dockerfile apps/client/Dockerfile > reports/hadolint.sarif || true)",
+    "scan:trivy": "mkdir -p reports && trivy config --quiet --format sarif --output reports/trivy.sarif --skip-dirs node_modules --skip-dirs reports .",
+    "scan:docker": "npm run scan:hadolint && npm run scan:trivy",
+    "scan:all": "npm run scan:semgrep && npm run scan:eslint && npm run scan:secrets && npm run scan:deps && npm run scan:osv && npm run scan:docker",
+    "sbom": "mkdir -p reports && npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --omit dev --output-file reports/sbom.cdx.json --output-format JSON --spec-version 1.6",
+    "licenses": "mkdir -p reports && npx --yes license-checker-rseidelsohn@5.0.1 --excludePrivatePackages --json --out reports/licenses.json && npx --yes license-checker-rseidelsohn@5.0.1 --excludePrivatePackages --summary --onlyAllow \"MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;BlueOak-1.0.0;MPL-2.0;Python-2.0;0BSD;CC0-1.0;CC-BY-3.0\"",
     "report": "tsx tools/report/src/cli.ts all",
     "report:normalize": "tsx tools/report/src/cli.ts normalize",
-    "report:gate": "tsx tools/report/src/cli.ts gate"
+    "report:gate": "tsx tools/report/src/cli.ts gate",
+    "report:compare": "tsx tools/report/src/cli.ts compare baseline after"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

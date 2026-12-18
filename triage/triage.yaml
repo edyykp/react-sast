@@ -10,3 +10,8 @@
   rule: GHSA-c6wh-w8c3-cv3g
   verdict: tp
   note: Real advisory in `glob`, a transitive dev-tooling dependency. Not shipped in the app and not reachable from user input, so practical risk is low; fix by upgrading the parent dev dependency.
+
+- tool: osv
+  rule: CVE-2026-144291
+  verdict: tp
+  note: Same `glob` advisory as the npm-audit entry above (GHSA-c6wh-w8c3-cv3g), reported by OSV-Scanner under its CVE alias.

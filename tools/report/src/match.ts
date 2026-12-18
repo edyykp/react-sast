@@ -19,12 +19,15 @@ export function matchFinding(
   finding: Finding,
   catalog: CatalogEntry[],
 ): { kind: MatchKind; entry?: CatalogEntry } {
-  // 1. File-level / package-level entries (secrets in history, .env, vulnerable dependencies).
+  const kindFor = (entry: CatalogEntry): MatchKind =>
+    entry.type === 'safe' ? 'fp-decoy' : entry.status === 'fixed' ? 'residual' : 'tp';
+
+  // 1. File-level / package-level entries (secrets in history, .env, vulnerable dependencies, client image).
   for (const entry of catalog) {
     if (entry.marker !== false) continue;
-    const byPackage = entry.packages && finding.tool === 'npm-audit' && entry.packages.includes(finding.package ?? '');
+    const byPackage = entry.packages && finding.package !== undefined && entry.packages.includes(finding.package);
     const byFile = !entry.packages && finding.file === entry.file;
-    if (byPackage || byFile) return { kind: 'tp', entry };
+    if (byPackage || byFile) return { kind: kindFor(entry), entry };
   }
 
   // 2. Marker entries: same file, within +/- LINE_WINDOW lines of a marker.
@@ -44,7 +47,7 @@ export function matchFinding(
     return cwe !== 0 ? cwe : a.distance - b.distance;
   });
   const best = candidates[0].entry;
-  return { kind: best.type === 'safe' ? 'fp-decoy' : 'tp', entry: best };
+  return { kind: kindFor(best), entry: best };
 }
 
 function findTriage(finding: Finding, triage: TriageRule[]): TriageRule | undefined {
@@ -76,6 +79,7 @@ export function classify(
     if (kind === 'tp') return { ...base, verdict: 'tp' };
     if (kind === 'fp-decoy') return { ...base, verdict: 'fp' };
 
+    // Unmatched and residual findings need a manual verdict from triage.yaml.
     const rule = findTriage(finding, triage);
     if (!rule) return base;
     return { ...base, verdict: rule.verdict === 'tp' ? 'tp-extra' : 'fp', triageNote: rule.note };
