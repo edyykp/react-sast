@@ -1,0 +1,641 @@
+[
+  {
+    "id": "d80011f35d47a033",
+    "tool": "semgrep-custom",
+    "ruleId": "semgrep.react-sast-postmessage-no-origin-check",
+    "message": "window 'message' listener; make sure the handler validates event.origin before using event.data.",
+    "file": "apps/client/src/components/MessageBridge.tsx",
+    "line": 12,
+    "severity": "medium",
+    "confidence": "low",
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "A08:2021 - Software and Data Integrity Failures"
+    ],
+    "match": "residual",
+    "entryId": "VULN-09",
+    "verdict": "fp",
+    "isNew": false,
+    "triageNote": "The handler now rejects messages from other origins. The custom rule is a plain pattern on addEventListener(\"message\") and cannot see the check inside the handler."
+  },
+  {
+    "id": "62cf492843adda87",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+    "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getting-started/security-best-practices#information-exposure-through-timing-attacks-cwe-208",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 11,
+    "severity": "medium",
+    "cwe": [],
+    "owasp": [],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Comparing arithmetic operator tokens, not secrets or passwords."
+  },
+  {
+    "id": "86c3ad7383f80fad",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+    "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getting-started/security-best-practices#information-exposure-through-timing-attacks-cwe-208",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 12,
+    "severity": "medium",
+    "cwe": [],
+    "owasp": [],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Comparing arithmetic operator tokens, not secrets or passwords."
+  },
+  {
+    "id": "9ef377c2e15829fc",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+    "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getting-started/security-best-practices#information-exposure-through-timing-attacks-cwe-208",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 17,
+    "severity": "medium",
+    "cwe": [],
+    "owasp": [],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Comparing arithmetic operator tokens, not secrets or passwords."
+  },
+  {
+    "id": "a634bc935f239a09",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+    "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getting-started/security-best-practices#information-exposure-through-timing-attacks-cwe-208",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 18,
+    "severity": "medium",
+    "cwe": [],
+    "owasp": [],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Comparing arithmetic operator tokens, not secrets or passwords."
+  },
+  {
+    "id": "9beca1b81db62b5f",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key",
+    "message": "A hardcoded API Key is identified. Store it properly in an environment variable.",
+    "file": "apps/client/src/lib/config.ts",
+    "line": 6,
+    "severity": "high",
+    "cwe": [],
+    "owasp": [],
+    "match": "fp-decoy",
+    "entryId": "SAFE-06",
+    "verdict": "fp",
+    "isNew": false
+  },
+  {
+    "id": "d5c2033ae141ff0a",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by",
+    "message": "Default X-Powered-By is removed or modified. More information: https://helmetjs.github.io/docs/hide-powered-by/",
+    "file": "apps/server/src/app.ts",
+    "line": 15,
+    "severity": "low",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-17",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "app.disable(\"x-powered-by\") and helmet() both remove the header, verified by a test."
+  },
+  {
+    "id": "1abebef140fc5d02",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_dns_prefetch",
+    "message": "X-DNS-Prefetch-Control header is present and DNS Prefetch Control is enabled. More information: https://helmetjs.github.io/docs/dns-prefetch-control/",
+    "file": "apps/server/src/app.ts",
+    "line": 16,
+    "severity": "low",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-17",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "helmet() sets X-DNS-Prefetch-Control by default; verified by a test on the response headers."
+  },
+  {
+    "id": "05f13bebaab76947",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_hsts",
+    "message": "HSTS header is present. More information: https://helmetjs.github.io/docs/hsts/",
+    "file": "apps/server/src/app.ts",
+    "line": 16,
+    "severity": "low",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-17",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "helmet() sets Strict-Transport-Security by default."
+  },
+  {
+    "id": "ca3d3c4bfc6e3ef0",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_ienoopen",
+    "message": "X-Download-Options header is present. More information: https://helmetjs.github.io/docs/ienoopen/",
+    "file": "apps/server/src/app.ts",
+    "line": 16,
+    "severity": "low",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-17",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "helmet() sets X-Download-Options by default."
+  },
+  {
+    "id": "0e9164a594e03721",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_nosniff",
+    "message": "Content-Type-Options header is present. More information: https://helmetjs.github.io/docs/dont-sniff-mimetype/",
+    "file": "apps/server/src/app.ts",
+    "line": 16,
+    "severity": "low",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-17",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "helmet() sets X-Content-Type-Options, verified by a test."
+  },
+  {
+    "id": "71b1303aacd938ac",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by",
+    "message": "Default X-Powered-By is removed or modified. More information: https://helmetjs.github.io/docs/hide-powered-by/",
+    "file": "apps/server/src/app.ts",
+    "line": 16,
+    "severity": "low",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-17",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "app.disable(\"x-powered-by\") and helmet() both remove the header, verified by a test."
+  },
+  {
+    "id": "f23c1f3d57da1b14",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_xss_filter",
+    "message": "X-XSS-Protection header is present. More information: https://helmetjs.github.io/docs/xss-filter/",
+    "file": "apps/server/src/app.ts",
+    "line": 16,
+    "severity": "low",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-17",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "The legacy X-XSS-Protection header is deliberately disabled by modern Helmet because it introduced vulnerabilities; CSP is used instead."
+  },
+  {
+    "id": "71e6b0a97e0c7595",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.redirect.open_redirect.express_open_redirect",
+    "message": "Untrusted user input in redirect() can result in Open Redirect vulnerability. An http parameter may contain a URL value and could cause the web application to redirect the request to the specified URL. By modifying the URL value to a malicious site, an attacker may successfully launch a phishing scam and steal user credentials. Because the server name in the modified link is identical to the original site, phishing attempts have a more trustworthy appearance. Whether this issue poses a vulnerability will be subject to the intended behavior of the application. For example, a search engine might intentionally provide redirects to arbitrary URLs.",
+    "file": "apps/server/src/routes/auth.ts",
+    "line": 54,
+    "severity": "high",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-15",
+    "verdict": "fp",
+    "isNew": false,
+    "triageNote": "The redirect argument goes through safeRedirectTarget(), which only returns site-relative paths. The rule cannot follow the sanitizer."
+  },
+  {
+    "id": "71e6b0a97e0c7595",
+    "tool": "semgrep",
+    "ruleId": "ajinabraham.njsscan.redirect.open_redirect.express_open_redirect",
+    "message": "Untrusted user input in redirect() can result in Open Redirect vulnerability. An http parameter may contain a URL value and could cause the web application to redirect the request to the specified URL. By modifying the URL value to a malicious site, an attacker may successfully launch a phishing scam and steal user credentials. Because the server name in the modified link is identical to the original site, phishing attempts have a more trustworthy appearance. Whether this issue poses a vulnerability will be subject to the intended behavior of the application. For example, a search engine might intentionally provide redirects to arbitrary URLs.",
+    "file": "apps/server/src/routes/auth.ts",
+    "line": 62,
+    "severity": "high",
+    "cwe": [],
+    "owasp": [],
+    "match": "fp-decoy",
+    "entryId": "SAFE-04",
+    "verdict": "fp",
+    "isNew": false
+  },
+  {
+    "id": "93b5899d840632b8",
+    "tool": "semgrep",
+    "ruleId": "javascript.express.security.audit.express-res-sendfile.express-res-sendfile",
+    "message": "The application processes user-input, this is passed to res.sendFile which can allow an attacker to arbitrarily read files on the system through path traversal. It is recommended to perform input validation in addition to canonicalizing the path. This allows you to validate the path against the intended directory it should be accessing.",
+    "file": "apps/server/src/routes/tools.ts",
+    "line": 39,
+    "severity": "medium",
+    "confidence": "medium",
+    "cwe": [
+      "CWE-73"
+    ],
+    "owasp": [
+      "A04:2021 - Insecure Design"
+    ],
+    "match": "residual",
+    "entryId": "VULN-13",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "The path is resolved and verified to be inside the files directory (resolveInside) before sendFile; covered by a test. This is the audit rule firing on any sendFile call."
+  },
+  {
+    "id": "717d4dcd4c0ff0e7",
+    "tool": "codeql",
+    "ruleId": "js/server-side-unvalidated-url-redirection",
+    "message": "Untrusted URL redirection depends on a [user-provided value](1).",
+    "file": "apps/server/src/routes/auth.ts",
+    "line": 56,
+    "severity": "medium",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-15",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "The value passes through safeRedirectTarget(), which only returns site-relative paths. CodeQL does not follow the helper's startsWith checks."
+  },
+  {
+    "id": "3a910aa65cdad330",
+    "tool": "codeql",
+    "ruleId": "js/request-forgery",
+    "message": "The [URL](1) of this request depends on a [user-provided value](2).",
+    "file": "apps/server/src/routes/tools.ts",
+    "line": 50,
+    "severity": "medium",
+    "cwe": [],
+    "owasp": [],
+    "match": "residual",
+    "entryId": "VULN-14",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "The URL is validated by parseAllowedUrl (http(s) only, hostname allowlist, no credentials) and requested without redirects. CodeQL does not model hostname allowlists as a sanitizer for request-forgery."
+  },
+  {
+    "id": "f95a22fbc27f562d",
+    "tool": "eslint",
+    "ruleId": "react/no-danger",
+    "message": "Dangerous property 'dangerouslySetInnerHTML' found",
+    "file": "apps/client/src/components/Comments.tsx",
+    "line": 45,
+    "severity": "medium",
+    "confidence": "low",
+    "cwe": [
+      "CWE-79"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "fp-decoy",
+    "entryId": "SAFE-01",
+    "verdict": "fp",
+    "isNew": false
+  },
+  {
+    "id": "d59ae7aa295c6c7f",
+    "tool": "eslint",
+    "ruleId": "security/detect-object-injection",
+    "message": "Function Call Object Injection Sink",
+    "file": "apps/client/src/components/Formatter.tsx",
+    "line": 18,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-915"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "residual",
+    "entryId": "VULN-05",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "The key is typed as keyof TRANSFORMS and chosen from a fixed dropdown, so it cannot be attacker-controlled."
+  },
+  {
+    "id": "12139bcbafa4779b",
+    "tool": "eslint",
+    "ruleId": "security/detect-unsafe-regex",
+    "message": "Unsafe Regular Expression",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 3,
+    "severity": "medium",
+    "confidence": "medium",
+    "cwe": [
+      "CWE-1333"
+    ],
+    "owasp": [
+      "A05:2021-Security Misconfiguration"
+    ],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "The tokenizer regex has no nested or overlapping quantifiers and runs on a short expression."
+  },
+  {
+    "id": "60df8b29feb5c546",
+    "tool": "eslint",
+    "ruleId": "security/detect-object-injection",
+    "message": "Generic Object Injection Sink",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 6,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-915"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Indexing the token array with an integer cursor, no user-controlled property name."
+  },
+  {
+    "id": "d1da51332fdcc31f",
+    "tool": "eslint",
+    "ruleId": "security/detect-possible-timing-attacks",
+    "message": "Potential timing attack, left side: true",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 11,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-208"
+    ],
+    "owasp": [
+      "A02:2021-Cryptographic Failures"
+    ],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Comparing arithmetic operator tokens, not secrets."
+  },
+  {
+    "id": "711a23de67cf45e5",
+    "tool": "eslint",
+    "ruleId": "security/detect-possible-timing-attacks",
+    "message": "Potential timing attack, left side: true",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 12,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-208"
+    ],
+    "owasp": [
+      "A02:2021-Cryptographic Failures"
+    ],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Comparing arithmetic operator tokens, not secrets."
+  },
+  {
+    "id": "0d9a5044ccca204d",
+    "tool": "eslint",
+    "ruleId": "security/detect-possible-timing-attacks",
+    "message": "Potential timing attack, left side: true",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 17,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-208"
+    ],
+    "owasp": [
+      "A02:2021-Cryptographic Failures"
+    ],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Comparing arithmetic operator tokens, not secrets."
+  },
+  {
+    "id": "2460561a5830499f",
+    "tool": "eslint",
+    "ruleId": "security/detect-possible-timing-attacks",
+    "message": "Potential timing attack, left side: true",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 18,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-208"
+    ],
+    "owasp": [
+      "A02:2021-Cryptographic Failures"
+    ],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Comparing arithmetic operator tokens, not secrets."
+  },
+  {
+    "id": "b8b372350c76ffe1",
+    "tool": "eslint",
+    "ruleId": "security/detect-object-injection",
+    "message": "Generic Object Injection Sink",
+    "file": "apps/client/src/lib/calc.ts",
+    "line": 44,
+    "severity": "low",
+    "confidence": "low",
+    "cwe": [
+      "CWE-915"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "unmatched",
+    "verdict": "fp",
+    "isNew": true,
+    "triageNote": "Indexing the token array with an integer cursor, no user-controlled property name."
+  },
+  {
+    "id": "f50138066631c113",
+    "tool": "eslint",
+    "ruleId": "no-eval",
+    "message": "eval can be harmful.",
+    "file": "apps/client/src/lib/selftest.ts",
+    "line": 3,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-95"
+    ],
+    "owasp": [
+      "A03:2021-Injection"
+    ],
+    "match": "fp-decoy",
+    "entryId": "SAFE-02",
+    "verdict": "fp",
+    "isNew": false
+  },
+  {
+    "id": "9dfaf718e69d9d75",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/server/src/legacy-config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/server/src/legacy-config.ts",
+    "line": 2,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "residual",
+    "entryId": "VULN-21",
+    "verdict": "accepted",
+    "isNew": true,
+    "triageNote": "Only present in Git history (the file was deleted in a later commit). Token revoked; history is not rewritten."
+  },
+  {
+    "id": "08f155526d4c9a36",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/client/src/lib/config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/client/src/lib/config.ts",
+    "line": 4,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "residual",
+    "entryId": "VULN-08",
+    "verdict": "accepted",
+    "isNew": true,
+    "triageNote": "Only present in Git history (the old client API key). Key removed from the bundle and rotated; history is not rewritten."
+  },
+  {
+    "id": "619c0a39fea9c035",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/server/Dockerfile at commit 8160aaf050a7fa8255590f98877bbe8dfdb46429.",
+    "file": "apps/server/Dockerfile",
+    "line": 11,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "residual",
+    "entryId": "VULN-26",
+    "verdict": "accepted",
+    "isNew": true,
+    "triageNote": "Only present in Git history. The old Dockerfile had the secret in ENV; the line number refers to that old commit, not the current file. Secret rotated."
+  },
+  {
+    "id": "82bcaa077c9353ca",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/server/.env at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/server/.env",
+    "line": 3,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "residual",
+    "entryId": "VULN-22",
+    "verdict": "accepted",
+    "isNew": true,
+    "triageNote": "Only present in Git history (the deleted .env). Credentials rotated; history is not rewritten."
+  },
+  {
+    "id": "4c89bc596aaa9fab",
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "message": "generic-api-key has detected secret for file apps/server/.env at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/server/.env",
+    "line": 4,
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-798"
+    ],
+    "owasp": [
+      "A07:2021-Identification and Authentication Failures"
+    ],
+    "match": "residual",
+    "entryId": "VULN-22",
+    "verdict": "accepted",
+    "isNew": true,
+    "triageNote": "Only present in Git history (the deleted .env). Credentials rotated; history is not rewritten."
+  },
+  {
+    "id": "npm-audit:glob:GHSA-c6wh-w8c3-cv3g",
+    "tool": "npm-audit",
+    "ruleId": "GHSA-c6wh-w8c3-cv3g",
+    "message": "glob: Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces (<=14.0.5)",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [
+      "CWE-20",
+      "CWE-693"
+    ],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "glob",
+    "match": "unmatched",
+    "verdict": "tp-extra",
+    "isNew": false,
+    "triageNote": "Real advisory in `glob`, a transitive dev-tooling dependency. Not shipped in the app and not reachable from user input, so practical risk is low; fix by upgrading the parent dev dependency."
+  },
+  {
+    "id": "osv:glob:CVE-2026-144291",
+    "tool": "osv",
+    "ruleId": "CVE-2026-144291",
+    "message": "Package 'glob@7.2.3' is vulnerable to 'CVE-2026-144291' (also known as 'GHSA-c6wh-w8c3-cv3g').",
+    "file": "package-lock.json",
+    "line": 0,
+    "severity": "medium",
+    "confidence": "high",
+    "cwe": [],
+    "owasp": [
+      "A06:2021-Vulnerable and Outdated Components"
+    ],
+    "package": "glob",
+    "match": "unmatched",
+    "verdict": "tp-extra",
+    "isNew": false,
+    "triageNote": "Same `glob` advisory as the npm-audit entry above (GHSA-c6wh-w8c3-cv3g), reported by OSV-Scanner under its CVE alias."
+  }
+]

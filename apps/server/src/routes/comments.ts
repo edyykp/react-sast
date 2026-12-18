@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import _ from 'lodash';
 
 export const commentsRouter = Router();
 
@@ -16,7 +15,11 @@ commentsRouter.get('/', (_req, res) => {
 });
 
 commentsRouter.post('/', (req, res) => {
-  const { author, body } = _.pick(req.body as Record<string, unknown>, ['author', 'body']);
-  comments.push({ id: comments.length + 1, author: String(author ?? 'guest'), body: String(body ?? '') });
+  const { author, body } = (req.body ?? {}) as { author?: unknown; body?: unknown };
+  comments.push({
+    id: comments.length + 1,
+    author: String(author ?? 'guest').slice(0, 64),
+    body: String(body ?? '').slice(0, 2000),
+  });
   res.json(comments);
 });

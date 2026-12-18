@@ -3,12 +3,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCatalog, loadTriage } from './catalog.js';
 import { evaluateGate, gateSummary, type GateMode } from './gate.js';
-import { classify } from './match.js';
+import { classify, triageMatches } from './match.js';
 import { computeAnalysis, type Analysis } from './metrics.js';
 import { parseCodeql, parseEslint, parseGitleaks, parseHadolint, parseNpmAudit, parseOsv, parseSemgrep, parseTrivy, toSarif } from './normalize.js';
 import { renderCatalog, renderComparison, renderFindings } from './render.js';
 import { compareSnapshots } from './compare.js';
 import { summarizeTrivyImage, type ImageSummary } from './images.js';
+import { summarizeZap, type DastSummary } from './dast.js';
+import type { SonarSummary } from './sonar.js';
 import type { ClassifiedFinding, Finding, Tool } from './types.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -131,6 +133,16 @@ function snapshot(name: string): void {
     if (existsSync(file)) images[image] = summarizeTrivyImage(readJson(file));
   }
   if (Object.keys(images).length > 0) writeJson(path.join(dir, 'images.json'), images);
+  // Same for the passive ZAP scan of the running containers.
+  const dast: Record<string, DastSummary> = {};
+  for (const target of ['server', 'client']) {
+    const file = path.join(REPORTS, `zap-${target}.json`);
+    if (existsSync(file)) dast[target] = summarizeZap(readJson(file));
+  }
+  if (Object.keys(dast).length > 0) writeJson(path.join(dir, 'dast.json'), dast);
+  // SonarQube is run locally with scripts/sonar.sh and writes reports/sonar.json.
+  const sonarFile = path.join(REPORTS, 'sonar.json');
+  if (existsSync(sonarFile)) copyFileSync(sonarFile, path.join(dir, 'sonar.json'));
   console.log(`snapshot written to ${path.relative(ROOT, dir)}`);
 }
 
@@ -138,10 +150,14 @@ function compare(beforeName: string, afterName: string): void {
   const load = (name: string) => {
     const dir = path.join(ROOT, 'reports/snapshots', name);
     const imagesFile = path.join(dir, 'images.json');
+    const dastFile = path.join(dir, 'dast.json');
+    const sonarFile = path.join(dir, 'sonar.json');
     return {
       classified: readJson<ClassifiedFinding[]>(path.join(dir, 'classified.json')),
       analysis: readJson<Analysis>(path.join(dir, 'analysis.json')),
       images: existsSync(imagesFile) ? readJson<Record<string, ImageSummary>>(imagesFile) : undefined,
+      dast: existsSync(dastFile) ? readJson<Record<string, DastSummary>>(dastFile) : undefined,
+      sonar: existsSync(sonarFile) ? readJson<SonarSummary>(sonarFile) : undefined,
     };
   };
   const result = compareSnapshots(load(beforeName), load(afterName), loadCatalog(ROOT));
@@ -163,12 +179,27 @@ function compare(beforeName: string, afterName: string): void {
   );
 }
 
+// Triage rules that match no finding are stale: they would silently mask a future finding with the same rule.
+function triageCheck(): void {
+  const findings = readJson<Finding[]>(path.join(REPORTS, 'findings.json'));
+  const unused = loadTriage(ROOT).filter((rule) => !findings.some((f) => triageMatches(f, rule)));
+  for (const rule of unused) {
+    const where = rule.file ? ` in ${rule.file}` : '';
+    const message = `Unused triage rule: ${rule.tool} ${rule.rule}${where}`;
+    console.log(process.env.GITHUB_ACTIONS ? `::warning file=triage/triage.yaml::${message}` : message);
+  }
+  console.log(unused.length === 0 ? 'all triage rules are in use' : `${unused.length} unused triage rule(s)`);
+}
+
 const loadClassified = () => readJson<ClassifiedFinding[]>(path.join(REPORTS, 'classified.json'));
 
 const command = process.argv[2];
 switch (command) {
   case 'normalize':
     normalize();
+    break;
+  case 'triage-check':
+    triageCheck();
     break;
   case 'analyze':
     analyze(readJson<Finding[]>(path.join(REPORTS, 'findings.json')));

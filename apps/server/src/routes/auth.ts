@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
+import { IS_PRODUCTION, JWT_SECRET } from '../config.js';
 import { db } from '../db.js';
+import { readCookie } from '../lib/cookies.js';
+import { safeRedirectTarget } from '../lib/security.js';
 
 export const authRouter = Router();
 
-// VULN-16
-const JWT_SECRET = 'supersecret-jwt-signing-key-2024';
+const SESSION_TTL_SECONDS = 60 * 60;
 
 authRouter.post('/login', (req, res) => {
   const { username, password } = req.body as { username?: string; password?: string };
@@ -18,17 +20,30 @@ authRouter.post('/login', (req, res) => {
     return;
   }
 
-  const token = jwt.sign({ sub: user.id, role: user.role }, JWT_SECRET);
-  // VULN-20
-  res.cookie('session', token);
-  res.json({ token });
+  const token = jwt.sign({ sub: user.id, role: user.role }, JWT_SECRET, {
+    algorithm: 'HS256',
+    expiresIn: SESSION_TTL_SECONDS,
+  });
+  // FIXED VULN-20
+  res.cookie('session', token, {
+    httpOnly: true,
+    secure: IS_PRODUCTION,
+    sameSite: 'strict',
+    maxAge: SESSION_TTL_SECONDS * 1000,
+  });
+  res.json({ ok: true });
+});
+
+authRouter.post('/logout', (_req, res) => {
+  res.clearCookie('session', { httpOnly: true, secure: IS_PRODUCTION, sameSite: 'strict' });
+  res.json({ ok: true });
 });
 
 authRouter.get('/me', (req, res) => {
-  const token = String(req.headers.authorization ?? '').replace('Bearer ', '');
+  const token = readCookie(req, 'session') ?? '';
   try {
-    // VULN-16
-    const claims = jwt.verify(token, JWT_SECRET);
+    // FIXED VULN-16
+    const claims = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
     res.json(claims);
   } catch {
     res.status(401).json({ error: 'invalid token' });
@@ -37,8 +52,8 @@ authRouter.get('/me', (req, res) => {
 
 authRouter.get('/redirect', (req, res) => {
   const next = String(req.query.next ?? '/');
-  // VULN-15
-  res.redirect(next);
+  // FIXED VULN-15
+  res.redirect(safeRedirectTarget(next));
 });
 
 const ALLOWED_REDIRECTS = new Set(['/', '/profile', '/settings']);

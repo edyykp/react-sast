@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import cweMap from './cwe-map.json' with { type: 'json' };
 import { fingerprint } from './catalog.js';
 import type { Confidence, Finding, Severity } from './types.js';
@@ -105,8 +106,14 @@ export function parseGitleaks(sarif: Json, root: string): Finding[] {
   return (run?.results ?? []).map((result: Json): Finding => {
     const { uri, line } = region(result);
     const file = toRelativePath(uri, root);
+    // Gitleaks scans history: identify a finding by the commit that introduced it, because the line
+    // number refers to that commit's version of the file, not to the working tree.
+    const commit: string | undefined = result.partialFingerprints?.commitSha;
+    const id = commit
+      ? createHash('sha1').update(['gitleaks', result.ruleId, file, line, commit].join('\u0000')).digest('hex').slice(0, 16)
+      : fingerprint(root, 'gitleaks', result.ruleId, file, line);
     return {
-      id: fingerprint(root, 'gitleaks', result.ruleId, file, line),
+      id,
       tool: 'gitleaks',
       ruleId: result.ruleId,
       message: result.message?.text ?? '',

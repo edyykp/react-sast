@@ -1,0 +1,12 @@
+{
+  "server": {
+    "critical": 1,
+    "high": 50,
+    "fixable": 51
+  },
+  "client": {
+    "critical": 1,
+    "high": 32,
+    "fixable": 33
+  }
+}

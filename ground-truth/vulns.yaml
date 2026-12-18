@@ -12,6 +12,8 @@
 - id: VULN-01
   type: vuln
   title: Stored XSS via dangerouslySetInnerHTML with unsanitized comment
+  status: fixed
+  fix: "Comments are rendered as React text (auto-escaped); rich rendering only via DOMPurify (SAFE-01)"
   file: apps/client/src/components/Comments.tsx
   cwe: [CWE-79]
   owasp: A03:2021-Injection
@@ -21,6 +23,8 @@
 - id: VULN-02
   type: vuln
   title: "User-controlled href allows javascript: URLs"
+  status: fixed
+  fix: "safeHref() allows only http(s) URLs; rel=noopener noreferrer"
   file: apps/client/src/components/LinkCard.tsx
   cwe: [CWE-79]
   owasp: A03:2021-Injection
@@ -30,6 +34,8 @@
 - id: VULN-03
   type: vuln
   title: Client-side open redirect from query parameter
+  status: fixed
+  fix: "sameOriginTarget() only accepts same-origin paths"
   file: apps/client/src/components/Redirect.tsx
   cwe: [CWE-601]
   owasp: A01:2021-Broken Access Control
@@ -39,6 +45,8 @@
 - id: VULN-04
   type: vuln
   title: eval() on user-supplied expression
+  status: fixed
+  fix: "eval replaced by a recursive-descent arithmetic parser (lib/calc.ts)"
   file: apps/client/src/components/Calculator.tsx
   cwe: [CWE-95]
   owasp: A03:2021-Injection
@@ -48,6 +56,8 @@
 - id: VULN-05
   type: vuln
   title: new Function() on user-supplied code
+  status: fixed
+  fix: "User code replaced by a fixed list of named transforms chosen from a dropdown"
   file: apps/client/src/components/Formatter.tsx
   cwe: [CWE-95]
   owasp: A03:2021-Injection
@@ -57,6 +67,8 @@
 - id: VULN-06
   type: vuln
   title: DOM XSS via ref.current.innerHTML assignment
+  status: fixed
+  fix: "DOMPurify.sanitize + DOMParser + replaceChildren instead of innerHTML"
   file: apps/client/src/components/Preview.tsx
   cwe: [CWE-79]
   owasp: A03:2021-Injection
@@ -66,6 +78,8 @@
 - id: VULN-07
   type: vuln
   title: JWT stored in localStorage
+  status: fixed
+  fix: "Session moved to an HttpOnly, SameSite=Strict cookie; the client never sees or stores the token"
   file: apps/client/src/lib/auth.ts
   cwe: [CWE-922]
   owasp: A04:2021-Insecure Design
@@ -75,6 +89,8 @@
 - id: VULN-08
   type: vuln
   title: Hardcoded API key in client bundle
+  status: fixed
+  fix: "Key removed from the client bundle (and must be rotated); secrets stay on the server"
   file: apps/client/src/lib/config.ts
   cwe: [CWE-798]
   owasp: A07:2021-Identification and Authentication Failures
@@ -84,6 +100,8 @@
 - id: VULN-09
   type: vuln
   title: postMessage listener without origin check
+  status: fixed
+  fix: "Handler ignores messages whose event.origin differs from window.location.origin"
   file: apps/client/src/components/MessageBridge.tsx
   cwe: [CWE-345]
   owasp: A08:2021-Software and Data Integrity Failures
@@ -93,6 +111,8 @@
 - id: VULN-10
   type: vuln
   title: Math.random() used to generate a CSRF token
+  status: fixed
+  fix: "crypto.randomUUID()"
   file: apps/client/src/lib/auth.ts
   cwe: [CWE-338]
   owasp: A02:2021-Cryptographic Failures
@@ -102,6 +122,8 @@
 - id: VULN-11
   type: vuln
   title: SQL injection via string concatenation
+  status: fixed
+  fix: "Parameterized query (bound parameter)"
   file: apps/server/src/routes/users.ts
   cwe: [CWE-89]
   owasp: A03:2021-Injection
@@ -111,6 +133,8 @@
 - id: VULN-12
   type: vuln
   title: OS command injection via exec()
+  status: fixed
+  fix: "Host validated against a strict pattern; execFile with an argument array (no shell) and a timeout"
   file: apps/server/src/routes/tools.ts
   cwe: [CWE-78]
   owasp: A03:2021-Injection
@@ -120,6 +144,8 @@
 - id: VULN-13
   type: vuln
   title: Path traversal in sendFile
+  status: fixed
+  fix: "path.resolve + prefix check (resolveInside) keeps the file inside the files directory"
   file: apps/server/src/routes/tools.ts
   cwe: [CWE-22]
   owasp: A01:2021-Broken Access Control
@@ -129,6 +155,8 @@
 - id: VULN-14
   type: vuln
   title: Server-side request forgery via axios.get(user URL)
+  status: fixed
+  fix: "http(s) only, hostname allowlist, no redirects, timeout and response size limit"
   file: apps/server/src/routes/tools.ts
   cwe: [CWE-918]
   owasp: A10:2021-Server-Side Request Forgery
@@ -138,6 +166,8 @@
 - id: VULN-15
   type: vuln
   title: Server-side open redirect
+  status: fixed
+  fix: "safeRedirectTarget() accepts only site-relative paths"
   file: apps/server/src/routes/auth.ts
   cwe: [CWE-601]
   owasp: A01:2021-Broken Access Control
@@ -147,6 +177,8 @@
 - id: VULN-16
   type: vuln
   title: Hardcoded JWT secret and jwt.verify without algorithm allowlist
+  status: fixed
+  fix: "Secret read from JWT_SECRET (required in production), HS256 pinned on sign and verify, 1 hour expiry"
   file: apps/server/src/routes/auth.ts
   cwe: [CWE-798, CWE-347]
   owasp: A02:2021-Cryptographic Failures
@@ -156,6 +188,8 @@
 - id: VULN-17
   type: vuln
   title: CORS reflects any origin with credentials
+  status: fixed
+  fix: "Explicit origin allowlist (ALLOWED_ORIGINS)"
   file: apps/server/src/app.ts
   cwe: [CWE-942]
   owasp: A05:2021-Security Misconfiguration
@@ -165,6 +199,8 @@
 - id: VULN-18
   type: vuln
   title: Prototype pollution via recursive merge of request body
+  status: fixed
+  fix: "Deep merge removed: only a fixed schema of keys (theme, language, notifications) with validators is accepted, so no user-controlled property name is written"
   file: apps/server/src/routes/settings.ts
   cwe: [CWE-1321]
   owasp: A08:2021-Software and Data Integrity Failures
@@ -174,6 +210,8 @@
 - id: VULN-19
   type: vuln
   title: Regular expression denial of service (ReDoS)
+  status: fixed
+  fix: "Linear-time regular expression plus a length limit"
   file: apps/server/src/routes/settings.ts
   cwe: [CWE-1333]
   owasp: A05:2021-Security Misconfiguration
@@ -183,6 +221,8 @@
 - id: VULN-20
   type: vuln
   title: Session cookie without HttpOnly / Secure / SameSite
+  status: fixed
+  fix: "httpOnly, secure (production), sameSite=strict and maxAge; Helmet security headers and a rate limiter added"
   file: apps/server/src/routes/auth.ts
   cwe: [CWE-614, CWE-1004]
   owasp: A05:2021-Security Misconfiguration
@@ -192,6 +232,8 @@
 - id: VULN-21
   type: vuln
   title: Secret committed to Git history, later deleted
+  status: fixed
+  fix: "Credential must be rotated (see docs/secret-rotation.md). History is intentionally not rewritten, so Gitleaks keeps reporting it (accepted risk)"
   file: apps/server/src/legacy-config.ts
   marker: false
   cwe: [CWE-798]
@@ -202,6 +244,8 @@
 - id: VULN-22
   type: vuln
   title: Committed .env file with credentials
+  status: fixed
+  fix: ".env removed and git-ignored, .env.example with placeholders added, credentials rotated; history still contains the old file"
   file: apps/server/.env
   marker: false
   cwe: [CWE-798]
@@ -212,6 +256,8 @@
 - id: VULN-23
   type: vuln
   title: Dependencies pinned to known-vulnerable versions
+  status: fixed
+  fix: "axios and jsonwebtoken upgraded to current majors, lodash removed from the server and the exact lodash@4.17.15 pin inside the ESLint SARIF formatter overridden to 4.18.1"
   file: package-lock.json
   marker: false
   packages: [lodash, axios, jsonwebtoken]
@@ -223,6 +269,8 @@
 - id: VULN-24
   type: vuln
   title: Unpinned base image (node:latest)
+  status: fixed
+  fix: "Pinned node:24.24-alpine3.25 (multi-stage)"
   file: apps/server/Dockerfile
   cwe: [CWE-1104]
   owasp: A06:2021-Vulnerable and Outdated Components
@@ -232,6 +280,8 @@
 - id: VULN-25
   type: vuln
   title: Container runs as root (no USER, no HEALTHCHECK)
+  status: fixed
+  fix: "USER 1000, HEALTHCHECK in exec form, production dependencies only"
   file: apps/server/Dockerfile
   cwe: [CWE-250]
   owasp: A05:2021-Security Misconfiguration
@@ -241,6 +291,8 @@
 - id: VULN-26
   type: vuln
   title: Secret baked into the image through ENV
+  status: fixed
+  fix: "No secret in the image; JWT_SECRET is injected at runtime"
   file: apps/server/Dockerfile
   cwe: [CWE-798]
   owasp: A07:2021-Identification and Authentication Failures
@@ -250,6 +302,8 @@
 - id: VULN-27
   type: vuln
   title: Build hygiene - unpinned apt packages without cleanup, ADD instead of COPY
+  status: fixed
+  fix: "No apt packages needed, COPY instead of ADD, npm ci with a lockfile and cache cleanup, npm and yarn removed from the runtime image"
   file: apps/server/Dockerfile
   cwe: [CWE-1104]
   owasp: A06:2021-Vulnerable and Outdated Components
@@ -259,6 +313,8 @@
 - id: VULN-28
   type: vuln
   title: Client image on nginx:latest running as root
+  status: fixed
+  fix: "Multi-stage build, pinned nginx:1.31-alpine with an unprivileged config (port 8080, security headers and CSP), USER 101, HEALTHCHECK"
   file: apps/client/Dockerfile
   marker: false
   cwe: [CWE-250, CWE-1104]
