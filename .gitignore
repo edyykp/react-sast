@@ -12,3 +12,8 @@ reports/*
 # Local SQLite database
 *.sqlite
 *.db
+
+# Secrets: commit only .env.example
+.env
+.env.*
+!.env.example

@@ -15,3 +15,97 @@
   rule: CVE-2026-144291
   verdict: tp
   note: Same `glob` advisory as the npm-audit entry above (GHSA-c6wh-w8c3-cv3g), reported by OSV-Scanner under its CVE alias.
+
+# ---------------------------------------------------------------------------
+# Remediation stage: findings that remain on fixed code, and on the code added by the fixes.
+# ---------------------------------------------------------------------------
+
+# Secrets that are gone from the tree but stay in immutable Git history (see docs/secret-rotation.md).
+- tool: gitleaks
+  rule: generic-api-key
+  file: apps/client/src/lib/config.ts
+  verdict: accepted
+  note: Only present in Git history (the old client API key). Key removed from the bundle and rotated; history is not rewritten.
+- tool: gitleaks
+  rule: generic-api-key
+  file: apps/server/.env
+  verdict: accepted
+  note: Only present in Git history (the deleted .env). Credentials rotated; history is not rewritten.
+- tool: gitleaks
+  rule: generic-api-key
+  file: apps/server/src/legacy-config.ts
+  verdict: accepted
+  note: Only present in Git history (the file was deleted in a later commit). Token revoked; history is not rewritten.
+- tool: gitleaks
+  rule: generic-api-key
+  file: apps/server/Dockerfile
+  entry: VULN-26
+  verdict: accepted
+  note: Only present in Git history. The old Dockerfile had the secret in ENV; the line number refers to that old commit, not the current file. Secret rotated.
+
+# The fixes are invisible to pattern-based rules.
+- tool: semgrep
+  rule: ajinabraham.njsscan.redirect.open_redirect.express_open_redirect
+  file: apps/server/src/routes/auth.ts
+  verdict: fp
+  note: The redirect argument goes through safeRedirectTarget(), which only returns site-relative paths. The rule cannot follow the sanitizer.
+- tool: semgrep
+  rule: javascript.express.security.audit.express-res-sendfile.express-res-sendfile
+  file: apps/server/src/routes/tools.ts
+  entry: VULN-13
+  verdict: fp
+  note: The path is resolved and verified to be inside the files directory (resolveInside) before sendFile; covered by a test. This is the audit rule firing on any sendFile call.
+- tool: semgrep-custom
+  rule: semgrep.react-sast-postmessage-no-origin-check
+  file: apps/client/src/components/MessageBridge.tsx
+  verdict: fp
+  note: The handler now rejects messages from other origins. The custom rule is a plain pattern on addEventListener("message") and cannot see the check inside the handler.
+- tool: eslint
+  rule: security/detect-object-injection
+  file: apps/client/src/components/Formatter.tsx
+  verdict: fp
+  note: The key is typed as keyof TRANSFORMS and chosen from a fixed dropdown, so it cannot be attacker-controlled.
+
+- tool: codeql
+  rule: js/request-forgery
+  file: apps/server/src/routes/tools.ts
+  entry: VULN-14
+  verdict: fp
+  note: The URL is validated by parseAllowedUrl (http(s) only, hostname allowlist, no credentials) and requested without redirects. CodeQL does not model hostname allowlists as a sanitizer for request-forgery.
+- tool: codeql
+  rule: js/server-side-unvalidated-url-redirection
+  file: apps/server/src/routes/auth.ts
+  verdict: fp
+  note: The value passes through safeRedirectTarget(), which only returns site-relative paths. CodeQL does not follow the helper's startsWith checks.
+- tool: semgrep
+  rule: ajinabraham.njsscan.good.good_helmet_checks.helmet_header_check_csp
+  file: apps/server/src/app.ts
+  verdict: fp
+  note: Helmet's Content-Security-Policy is configured explicitly (default-src 'none', frame-ancestors 'none', form-action 'none', base-uri 'none') and verified by a test on both normal and 404 responses.
+- tool: semgrep
+  rule: ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by
+  file: apps/server/src/app.ts
+  verdict: fp
+  note: app.disable("x-powered-by") and helmet() both remove the header, verified by a test.
+
+# New helper code added by the fixes triggers generic low/medium rules.
+- tool: eslint
+  rule: security/detect-object-injection
+  file: apps/client/src/lib/calc.ts
+  verdict: fp
+  note: Indexing the token array with an integer cursor, no user-controlled property name.
+- tool: eslint
+  rule: security/detect-possible-timing-attacks
+  file: apps/client/src/lib/calc.ts
+  verdict: fp
+  note: Comparing arithmetic operator tokens, not secrets.
+- tool: eslint
+  rule: security/detect-unsafe-regex
+  file: apps/client/src/lib/calc.ts
+  verdict: fp
+  note: The tokenizer regex has no nested or overlapping quantifiers and runs on a short expression.
+- tool: semgrep
+  rule: ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack
+  file: apps/client/src/lib/calc.ts
+  verdict: fp
+  note: Comparing arithmetic operator tokens, not secrets or passwords.

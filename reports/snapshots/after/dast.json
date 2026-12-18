@@ -1,0 +1,38 @@
+{
+  "server": {
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 1,
+    "alerts": [
+      {
+        "name": "Non-Storable Content",
+        "risk": "info",
+        "count": 3
+      }
+    ]
+  },
+  "client": {
+    "high": 0,
+    "medium": 0,
+    "low": 1,
+    "info": 2,
+    "alerts": [
+      {
+        "name": "Dangerous JS Functions",
+        "risk": "low",
+        "count": 1
+      },
+      {
+        "name": "Modern Web Application",
+        "risk": "info",
+        "count": 3
+      },
+      {
+        "name": "Storable and Cacheable Content",
+        "risk": "info",
+        "count": 4
+      }
+    ]
+  }
+}

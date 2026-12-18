@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { evaluate } from '../lib/calc';
 
 export function Calculator() {
   const [expr, setExpr] = useState('1 + 2');
@@ -6,8 +7,8 @@ export function Calculator() {
 
   function compute() {
     try {
-      // VULN-04
-      setResult(eval(expr));
+      // FIXED VULN-04
+      setResult(evaluate(expr));
     } catch {
       setResult('error');
     }

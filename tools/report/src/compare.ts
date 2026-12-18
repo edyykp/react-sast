@@ -1,11 +1,21 @@
 import type { Analysis } from './metrics.js';
+import type { DastSummary } from './dast.js';
 import type { ImageSummary } from './images.js';
+import type { SonarSummary } from './sonar.js';
 import type { CatalogEntry, ClassifiedFinding, Tool } from './types.js';
 
 interface Snapshot {
   classified: ClassifiedFinding[];
   analysis: Analysis;
   images?: Record<string, ImageSummary>;
+  dast?: Record<string, DastSummary>;
+  sonar?: SonarSummary;
+}
+
+export interface DastDelta {
+  target: string;
+  before?: DastSummary;
+  after?: DastSummary;
 }
 
 export interface ImageDelta {
@@ -39,14 +49,19 @@ export interface Comparison {
   fixed: VulnDelta[];
   stillFlagged: VulnDelta[];
   open: VulnDelta[];
-  // After-scan findings that are not in the ground truth and not triaged as false positives.
+  // After-scan findings outside the ground truth that were not in the baseline (code added by the fixes).
   newFindings: ClassifiedFinding[];
   unreviewed: number;
   // Container image CVE counts (Trivy image scan), when both snapshots have them.
   images: ImageDelta[];
+  // Passive DAST (ZAP baseline) alerts of the running containers.
+  dast: DastDelta[];
+  // SonarQube Community analysis (local run), when both snapshots have it.
+  sonar?: { before: SonarSummary; after: SonarSummary };
 }
 
-const isBlocking = (f: ClassifiedFinding) => (f.severity === 'high' || f.severity === 'critical') && f.verdict !== 'fp';
+const isBlocking = (f: ClassifiedFinding) =>
+  (f.severity === 'high' || f.severity === 'critical') && f.verdict !== 'fp' && f.verdict !== 'accepted';
 
 export function compareSnapshots(before: Snapshot, after: Snapshot, catalog: CatalogEntry[]): Comparison {
   const tools = [...new Set([...before.analysis.tools, ...after.analysis.tools])];
@@ -85,14 +100,18 @@ export function compareSnapshots(before: Snapshot, after: Snapshot, catalog: Cat
     fixed: vulns.filter((v) => v.state === 'fixed'),
     stillFlagged: vulns.filter((v) => v.state === 'fixed-still-flagged'),
     open: vulns.filter((v) => v.state === 'open'),
-    newFindings: after.classified.filter(
-      (f) => f.match === 'unmatched' && f.verdict !== 'fp' && !beforeIds.has(f.id),
-    ),
+    newFindings: after.classified.filter((f) => f.match === 'unmatched' && !beforeIds.has(f.id)),
     unreviewed: after.classified.filter((f) => f.verdict === 'unreviewed').length,
     images: [...new Set([...Object.keys(before.images ?? {}), ...Object.keys(after.images ?? {})])].map((image) => ({
       image,
       before: before.images?.[image],
       after: after.images?.[image],
     })),
+    dast: [...new Set([...Object.keys(before.dast ?? {}), ...Object.keys(after.dast ?? {})])].map((target) => ({
+      target,
+      before: before.dast?.[target],
+      after: after.dast?.[target],
+    })),
+    sonar: before.sonar && after.sonar ? { before: before.sonar, after: after.sonar } : undefined,
   };
 }

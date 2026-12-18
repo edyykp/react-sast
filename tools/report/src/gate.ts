@@ -23,6 +23,7 @@ export function evaluateGate(
     (f) =>
       BLOCKING.includes(f.severity) &&
       f.verdict !== 'fp' &&
+      f.verdict !== 'accepted' &&
       (!baselineCompare || f.isNew === true),
   );
   return { mode, blocking, baselineCompare, failed: mode === 'enforce' && blocking.length > 0 };

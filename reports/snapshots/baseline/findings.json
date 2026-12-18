@@ -243,8 +243,12 @@
     "message": "This [regular expression](1) that depends on [a user-provided value](2) may run slow on strings with many repetitions of '0'.",
     "file": "apps/server/src/routes/settings.ts",
     "line": 30,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-1333",
+      "CWE-400"
+    ],
     "owasp": []
   },
   {
@@ -254,8 +258,12 @@
     "message": "This part of the regular expression may cause exponential backtracking on strings containing many repetitions of '0'.",
     "file": "apps/server/src/routes/settings.ts",
     "line": 30,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-1333",
+      "CWE-400"
+    ],
     "owasp": []
   },
   {
@@ -265,8 +273,12 @@
     "message": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters.",
     "file": "apps/client/src/components/LinkCard.tsx",
     "line": 11,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-79",
+      "CWE-116"
+    ],
     "owasp": []
   },
   {
@@ -276,8 +288,12 @@
     "message": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters.",
     "file": "apps/client/src/components/Preview.tsx",
     "line": 10,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-79",
+      "CWE-116"
+    ],
     "owasp": []
   },
   {
@@ -287,8 +303,12 @@
     "message": "Cross-site scripting vulnerability due to [user-provided value](1).",
     "file": "apps/client/src/components/Redirect.tsx",
     "line": 9,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-79",
+      "CWE-116"
+    ],
     "owasp": []
   },
   {
@@ -299,7 +319,10 @@
     "file": "apps/server/src/app.ts",
     "line": 13,
     "severity": "medium",
-    "cwe": [],
+    "confidence": "high",
+    "cwe": [
+      "CWE-942"
+    ],
     "owasp": []
   },
   {
@@ -309,8 +332,13 @@
     "message": "This route handler performs [authorization](1), but is not rate-limited.",
     "file": "apps/server/src/routes/auth.ts",
     "line": 27,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-770",
+      "CWE-307",
+      "CWE-400"
+    ],
     "owasp": []
   },
   {
@@ -320,8 +348,13 @@
     "message": "This route handler performs [a system command](1), but is not rate-limited.",
     "file": "apps/server/src/routes/tools.ts",
     "line": 10,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-770",
+      "CWE-307",
+      "CWE-400"
+    ],
     "owasp": []
   },
   {
@@ -331,8 +364,13 @@
     "message": "This route handler performs [a system command](1), but is not rate-limited.",
     "file": "apps/server/src/routes/tools.ts",
     "line": 18,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-770",
+      "CWE-307",
+      "CWE-400"
+    ],
     "owasp": []
   },
   {
@@ -342,8 +380,13 @@
     "message": "This route handler performs [a file system access](1), but is not rate-limited.",
     "file": "apps/server/src/routes/tools.ts",
     "line": 25,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-770",
+      "CWE-307",
+      "CWE-400"
+    ],
     "owasp": []
   },
   {
@@ -354,7 +397,10 @@
     "file": "apps/server/src/routes/auth.ts",
     "line": 41,
     "severity": "medium",
-    "cwe": [],
+    "confidence": "high",
+    "cwe": [
+      "CWE-601"
+    ],
     "owasp": []
   },
   {
@@ -365,7 +411,12 @@
     "file": "apps/client/src/components/Redirect.tsx",
     "line": 9,
     "severity": "medium",
-    "cwe": [],
+    "confidence": "high",
+    "cwe": [
+      "CWE-79",
+      "CWE-116",
+      "CWE-601"
+    ],
     "owasp": []
   },
   {
@@ -375,8 +426,11 @@
     "message": "The [URL](1) of this request depends on a [user-provided value](2).",
     "file": "apps/server/src/routes/tools.ts",
     "line": 35,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "critical",
+    "confidence": "high",
+    "cwe": [
+      "CWE-918"
+    ],
     "owasp": []
   },
   {
@@ -386,8 +440,12 @@
     "message": "This command line depends on a [user-provided value](1).",
     "file": "apps/server/src/routes/tools.ts",
     "line": 13,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "critical",
+    "confidence": "high",
+    "cwe": [
+      "CWE-78",
+      "CWE-88"
+    ],
     "owasp": []
   },
   {
@@ -397,8 +455,13 @@
     "message": "This stores sensitive data returned by [a call to sign](1) as clear text.",
     "file": "apps/server/src/routes/auth.ts",
     "line": 23,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "high",
+    "cwe": [
+      "CWE-312",
+      "CWE-315",
+      "CWE-359"
+    ],
     "owasp": []
   },
   {
@@ -408,8 +471,12 @@
     "message": "A property name to write to depends on a [user-provided value](1).",
     "file": "apps/server/src/routes/settings.ts",
     "line": 12,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "medium",
+    "cwe": [
+      "CWE-250",
+      "CWE-400"
+    ],
     "owasp": []
   },
   {
@@ -419,8 +486,12 @@
     "message": "A property name to write to depends on a [user-provided value](1).",
     "file": "apps/server/src/routes/settings.ts",
     "line": 14,
-    "severity": "medium",
-    "cwe": [],
+    "severity": "high",
+    "confidence": "medium",
+    "cwe": [
+      "CWE-250",
+      "CWE-400"
+    ],
     "owasp": []
   },
   {
@@ -431,7 +502,11 @@
     "file": "apps/client/src/components/MessageBridge.tsx",
     "line": 7,
     "severity": "medium",
-    "cwe": [],
+    "confidence": "medium",
+    "cwe": [
+      "CWE-20",
+      "CWE-940"
+    ],
     "owasp": []
   },
   {
@@ -643,7 +718,7 @@
     ]
   },
   {
-    "id": "deb77cbdac8bc2dc",
+    "id": "9dfaf718e69d9d75",
     "tool": "gitleaks",
     "ruleId": "generic-api-key",
     "message": "generic-api-key has detected secret for file apps/server/src/legacy-config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
@@ -659,7 +734,7 @@
     ]
   },
   {
-    "id": "d182ab2106368290",
+    "id": "619c0a39fea9c035",
     "tool": "gitleaks",
     "ruleId": "generic-api-key",
     "message": "generic-api-key has detected secret for file apps/server/Dockerfile at commit 8160aaf050a7fa8255590f98877bbe8dfdb46429.",
@@ -675,7 +750,7 @@
     ]
   },
   {
-    "id": "b14bfa20e671a1ed",
+    "id": "08f155526d4c9a36",
     "tool": "gitleaks",
     "ruleId": "generic-api-key",
     "message": "generic-api-key has detected secret for file apps/client/src/lib/config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
@@ -691,7 +766,7 @@
     ]
   },
   {
-    "id": "0f75a27d67569654",
+    "id": "82bcaa077c9353ca",
     "tool": "gitleaks",
     "ruleId": "generic-api-key",
     "message": "generic-api-key has detected secret for file apps/server/.env at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
@@ -707,7 +782,7 @@
     ]
   },
   {
-    "id": "745e135412afbe64",
+    "id": "4c89bc596aaa9fab",
     "tool": "gitleaks",
     "ruleId": "generic-api-key",
     "message": "generic-api-key has detected secret for file apps/server/.env at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",

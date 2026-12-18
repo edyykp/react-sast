@@ -76,7 +76,7 @@ export function computeAnalysis(
     const missed = scope.filter((v) => !coverage[v.id].includes(tool)).map((v) => v.id);
 
     const tp = count((f) => f.verdict === 'tp');
-    const tpExtra = count((f) => f.verdict === 'tp-extra');
+    const tpExtra = count((f) => f.verdict === 'tp-extra' || f.verdict === 'accepted');
     const fpDecoy = count((f) => f.verdict === 'fp' && f.match === 'fp-decoy');
     const fpOther = count((f) => f.verdict === 'fp' && (f.match === 'unmatched' || f.match === 'residual'));
     const residual = count((f) => f.match === 'residual');

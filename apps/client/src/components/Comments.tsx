@@ -34,10 +34,10 @@ export function Comments() {
       <h2>Comments</h2>
       <textarea value={body} onChange={(e) => setBody(e.target.value)} />
       <button onClick={submit}>Post</button>
-      <h3>Raw rendering</h3>
+      <h3>Plain-text rendering</h3>
       {comments.map((c) => (
-        // VULN-01
-        <div key={c.id} dangerouslySetInnerHTML={{ __html: c.body }} />
+        // FIXED VULN-01
+        <div key={c.id}>{c.body}</div>
       ))}
       <h3>Sanitized rendering</h3>
       {comments.map((c) => (

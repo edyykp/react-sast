@@ -111,9 +111,9 @@
       "residual": 0,
       "unreviewed": 0,
       "bySeverity": {
-        "critical": 0,
-        "high": 0,
-        "medium": 18,
+        "critical": 2,
+        "high": 12,
+        "medium": 4,
         "low": 0,
         "info": 0
       },

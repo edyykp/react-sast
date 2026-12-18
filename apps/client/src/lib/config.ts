@@ -1,7 +1,6 @@
 // Intentionally vulnerable demo configuration. Fake values only.
 
-// VULN-08
-export const API_KEY = 'k9Xv2LmQ8rTz4WpN7bYc3HdF6sAj1EuG0oIx5Vq';
+// FIXED VULN-08: the API key was removed from the client bundle; secrets belong on the server.
 
 // SAFE-06
 export const EXAMPLE_API_KEY = 'YOUR_API_KEY_HERE';

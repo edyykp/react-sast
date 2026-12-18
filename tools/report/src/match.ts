@@ -50,14 +50,17 @@ export function matchFinding(
   return { kind: kindFor(best), entry: best };
 }
 
-function findTriage(finding: Finding, triage: TriageRule[]): TriageRule | undefined {
-  return triage.find(
-    (t) =>
-      t.tool === finding.tool &&
-      t.rule === finding.ruleId &&
-      (t.file === undefined || t.file === finding.file) &&
-      (t.line === undefined || t.line === finding.line),
+export function triageMatches(finding: Finding, t: TriageRule): boolean {
+  return (
+    t.tool === finding.tool &&
+    t.rule === finding.ruleId &&
+    (t.file === undefined || t.file === finding.file) &&
+    (t.line === undefined || t.line === finding.line)
   );
+}
+
+function findTriage(finding: Finding, triage: TriageRule[]): TriageRule | undefined {
+  return triage.find((t) => triageMatches(finding, t));
 }
 
 export function classify(
@@ -82,6 +85,12 @@ export function classify(
     // Unmatched and residual findings need a manual verdict from triage.yaml.
     const rule = findTriage(finding, triage);
     if (!rule) return base;
-    return { ...base, verdict: rule.verdict === 'tp' ? 'tp-extra' : 'fp', triageNote: rule.note };
+    const reattributed = rule.entry ? { match: 'residual' as const, entryId: rule.entry } : {};
+    return {
+      ...base,
+      ...reattributed,
+      verdict: rule.verdict === 'tp' ? 'tp-extra' : rule.verdict === 'accepted' ? 'accepted' : 'fp',
+      triageNote: rule.note,
+    };
   });
 }

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import DOMPurify from 'dompurify';
 
 export function Preview() {
   const ref = useRef<HTMLDivElement>(null);
@@ -6,8 +7,9 @@ export function Preview() {
 
   function render() {
     if (ref.current) {
-      // VULN-06
-      ref.current.innerHTML = html;
+      // FIXED VULN-06
+      const clean = new DOMParser().parseFromString(DOMPurify.sanitize(html), 'text/html');
+      ref.current.replaceChildren(...clean.body.childNodes);
     }
   }
 

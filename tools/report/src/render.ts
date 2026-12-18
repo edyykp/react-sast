@@ -1,6 +1,7 @@
 import type { Analysis } from './metrics.js';
 import { TOOL_SCOPE } from './metrics.js';
 import type { Comparison } from './compare.js';
+import { sonarGrade } from './sonar.js';
 import type { CatalogEntry, ClassifiedFinding, Tool } from './types.js';
 
 const pct = (v: number | null) => (v === null ? 'n/a' : `${(v * 100).toFixed(0)}%`);
@@ -196,15 +197,18 @@ export function renderComparison(c: Comparison, beforeName: string, afterName: s
       ),
     ),
     '',
-    '## 5. New findings introduced by the fixes',
+    '## 5. New findings on code added by the fixes',
+    '',
+    'Findings outside the ground truth that were not in the baseline. The new helper code is itself scanned, and generic rules fire on it.',
     '',
     c.newFindings.length === 0
       ? 'None.'
       : [
-          '| Tool | Rule | Location | Severity | Verdict |',
-          '|---|---|---|---|---|',
+          '| Tool | Rule | Location | Severity | Verdict | Justification |',
+          '|---|---|---|---|---|---|',
           ...c.newFindings.map(
-            (f) => `| ${f.tool} | \`${f.ruleId}\` | ${f.file}:${f.line} | ${f.severity} | ${f.verdict} |`,
+            (f) =>
+              `| ${f.tool} | \`${f.ruleId}\` | ${f.file}:${f.line} | ${f.severity} | ${f.verdict} | ${cell(f.triageNote ?? '')} |`,
           ),
         ].join('\n'),
     '',
@@ -223,6 +227,47 @@ export function renderComparison(c: Comparison, beforeName: string, afterName: s
         (i) =>
           `| ${i.image} | ${n(i.before?.critical)} | ${n(i.after?.critical)} | ${n(i.before?.high)} | ${n(i.after?.high)} | ${n(i.before?.fixable)} | ${n(i.after?.fixable)} |`,
       ),
+      '',
+    );
+  }
+
+  if (c.dast.length > 0) {
+    const n = (v: number | undefined) => (v === undefined ? 'n/a' : String(v));
+    lines.push(
+      '## 7. Dynamic scan of the running containers (OWASP ZAP baseline, passive)',
+      '',
+      'Alerts are distinct ZAP rules that fired; the scan is passive, so it only inspects normal responses (headers, banners, client code).',
+      '',
+      '| Target | High before | High after | Medium before | Medium after | Low before | Low after | Info before | Info after |',
+      '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+      ...c.dast.map(
+        (d) =>
+          `| ${d.target} | ${n(d.before?.high)} | ${n(d.after?.high)} | ${n(d.before?.medium)} | ${n(d.after?.medium)} | ${n(d.before?.low)} | ${n(d.after?.low)} | ${n(d.before?.info)} | ${n(d.after?.info)} |`,
+      ),
+      '',
+    );
+    const names = (s?: { alerts: { name: string; risk: string }[] }) =>
+      s && s.alerts.length ? s.alerts.map((a) => `${a.name} (${a.risk})`).join('; ') : 'none';
+    for (const d of c.dast) {
+      lines.push(`**${d.target}**`, '', `- Before: ${names(d.before)}`, `- After: ${names(d.after)}`, '');
+    }
+  }
+
+  if (c.sonar) {
+    const { before: b, after: a } = c.sonar;
+    lines.push(
+      '## 8. SonarQube Community Edition (local analysis of `apps/`)',
+      '',
+      'Run with `scripts/sonar.sh` against a throwaway local instance; it is not part of CI.',
+      '',
+      '| | Before | After |',
+      '|---|---:|---:|',
+      `| Vulnerabilities | ${b.vulnerabilities} | ${a.vulnerabilities} |`,
+      `| Security hotspots | ${b.hotspots} | ${a.hotspots} |`,
+      `| Bugs | ${b.bugs} | ${a.bugs} |`,
+      `| Code smells | ${b.smells} | ${a.smells} |`,
+      `| Security rating | ${sonarGrade(b.securityRating)} | ${sonarGrade(a.securityRating)} |`,
+      `| Lines of code | ${b.ncloc} | ${a.ncloc} |`,
       '',
     );
   }

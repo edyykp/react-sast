@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
+import { sameOriginTarget } from '../lib/url';
 
 export function Redirect() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const next = params.get('next');
-    if (next) {
-      // VULN-03
-      window.location.href = next;
+    const target = next ? sameOriginTarget(next) : undefined;
+    if (target) {
+      // FIXED VULN-03
+      window.location.assign(target);
     }
   }, []);
 

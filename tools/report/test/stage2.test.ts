@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { compareSnapshots } from '../src/compare';
 import { evaluateGate } from '../src/gate';
 import { summarizeTrivyImage } from '../src/images';
+import { summarizeZap } from '../src/dast';
 import { classify, matchFinding } from '../src/match';
 import { computeAnalysis } from '../src/metrics';
-import { parseCodeql, parseHadolint, parseOsv, parseTrivy } from '../src/normalize';
+import { parseCodeql, parseGitleaks, parseHadolint, parseOsv, parseTrivy } from '../src/normalize';
 import type { CatalogEntry, Finding } from '../src/types';
 
 const ROOT = '/repo';
@@ -15,6 +16,20 @@ const at = (uri: string, startLine?: number) => ({
 });
 
 describe('parsers for the stage 2 scanners', () => {
+  it('identifies Gitleaks findings by commit so history findings stay stable across working-tree edits', () => {
+    const result = (commit: string) => ({
+      ruleId: 'generic-api-key',
+      message: { text: 'm' },
+      locations: [at('apps/a.env', 3)],
+      partialFingerprints: { commitSha: commit },
+    });
+    const [a] = parseGitleaks(sarif([], [result('aaaa')]), ROOT);
+    const [a2] = parseGitleaks(sarif([], [result('aaaa')]), ROOT);
+    const [b] = parseGitleaks(sarif([], [result('bbbb')]), ROOT);
+    expect(a.id).toBe(a2.id);
+    expect(a.id).not.toBe(b.id);
+  });
+
   it('maps CodeQL security-severity to severity and extracts CWE ids from tags', () => {
     const out = parseCodeql(
       sarif(
@@ -31,6 +46,29 @@ describe('parsers for the stage 2 scanners', () => {
     );
     expect(out[0]).toMatchObject({ tool: 'codeql', severity: 'high', confidence: 'high', cwe: ['CWE-89'] });
     expect(out[1]).toMatchObject({ severity: 'critical', cwe: ['CWE-338'] });
+  });
+
+  it('reads CodeQL rule metadata from tool.extensions (not only tool.driver)', () => {
+    const out = parseCodeql(
+      {
+        runs: [
+          {
+            tool: {
+              driver: { name: 'CodeQL' },
+              extensions: [
+                {
+                  name: 'codeql/javascript-queries',
+                  rules: [{ id: 'js/command-line-injection', properties: { 'security-severity': '9.8', tags: ['external/cwe/cwe-078'] } }],
+                },
+              ],
+            },
+            results: [{ ruleId: 'js/command-line-injection', message: { text: 'm' }, locations: [at('apps/a.ts', 3)] }],
+          },
+        ],
+      },
+      ROOT,
+    );
+    expect(out[0]).toMatchObject({ severity: 'critical', cwe: ['CWE-78'] });
   });
 
   it('caps Hadolint severity at medium because it is a linter', () => {
@@ -109,6 +147,21 @@ describe('remediated catalog entries', () => {
     expect(evaluateGate([open], 'enforce', false).failed).toBe(true);
   });
 
+  it('does not let an accepted finding block the gate', () => {
+    const triage = [{ tool: 'eslint' as const, rule: 'react/no-danger', file: 'a.ts', verdict: 'accepted' as const, note: 'rotated' }];
+    const [accepted] = classify([finding()], [fixed], triage);
+    expect(accepted.verdict).toBe('accepted');
+    expect(evaluateGate([accepted], 'enforce', false).failed).toBe(false);
+  });
+
+  it('lets a triage rule re-attribute a finding to a catalog entry as residual', () => {
+    const triage = [
+      { tool: 'eslint' as const, rule: 'react/no-danger', file: 'a.ts', verdict: 'fp' as const, note: 'n', entry: 'VULN-77' },
+    ];
+    const [moved] = classify([finding({ line: 99 })], [fixed], triage);
+    expect(moved).toMatchObject({ match: 'residual', entryId: 'VULN-77', verdict: 'fp' });
+  });
+
   it('matches package-level entries for any tool that reports a package (osv and npm-audit)', () => {
     const dep: CatalogEntry = { ...fixed, id: 'VULN-23', file: 'package-lock.json', marker: false, packages: ['lodash'], category: 'dep', markerLines: [] };
     expect(matchFinding(finding({ tool: 'osv', package: 'lodash', file: 'package-lock.json' }), [dep]).kind).toBe('residual');
@@ -121,6 +174,26 @@ describe('remediated catalog entries', () => {
     expect(analysis.perTool.map((m) => m.tool)).toEqual(['eslint', 'hadolint']);
     expect(analysis.perTool[0]).toMatchObject({ residual: 1, tp: 0 });
     expect(analysis.combined).toMatchObject({ total: 0, recall: 0 });
+  });
+});
+
+describe('summarizeZap', () => {
+  it('maps riskcode to risk levels, counts distinct alerts and sorts by risk', () => {
+    const report = {
+      site: [
+        {
+          alerts: [
+            { name: 'B info', riskcode: '0', count: '2' },
+            { name: 'A medium', riskcode: '2', count: '1' },
+            { name: 'C low', riskcode: '1', count: '4' },
+          ],
+        },
+      ],
+    };
+    const summary = summarizeZap(report);
+    expect(summary).toMatchObject({ high: 0, medium: 1, low: 1, info: 1 });
+    expect(summary.alerts.map((a) => a.name)).toEqual(['A medium', 'C low', 'B info']);
+    expect(summarizeZap({})).toMatchObject({ high: 0, medium: 0, low: 0, info: 0, alerts: [] });
   });
 });
 

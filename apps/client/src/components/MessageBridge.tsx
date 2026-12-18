@@ -5,9 +5,10 @@ export function MessageBridge() {
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
       setLast(String(event.data));
     };
-    // VULN-09
+    // FIXED VULN-09
     window.addEventListener('message', handler);
     return () => window.removeEventListener('message', handler);
   }, []);

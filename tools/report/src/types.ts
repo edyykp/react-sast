@@ -66,7 +66,7 @@ export interface CatalogEntry {
 // residual = location of a vulnerability that has been fixed but a scanner still reports.
 export type MatchKind = 'tp' | 'fp-decoy' | 'residual' | 'unmatched';
 
-export type TriageVerdict = 'tp' | 'fp';
+export type TriageVerdict = 'tp' | 'fp' | 'accepted';
 
 export interface TriageRule {
   tool: Tool;
@@ -75,10 +75,13 @@ export interface TriageRule {
   line?: number;
   verdict: TriageVerdict;
   note: string;
+  // Re-attribute the finding to this catalog entry (marks it as residual on that fixed vulnerability).
+  entry?: string;
 }
 
 // Final classification after ground truth + manual triage.
-export type FinalVerdict = 'tp' | 'tp-extra' | 'fp' | 'unreviewed';
+// accepted = a real issue that is consciously left in place (e.g. a rotated secret in immutable Git history).
+export type FinalVerdict = 'tp' | 'tp-extra' | 'fp' | 'accepted' | 'unreviewed';
 
 export interface ClassifiedFinding extends Finding {
   match: MatchKind;

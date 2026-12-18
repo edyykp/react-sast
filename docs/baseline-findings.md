@@ -28,7 +28,7 @@ All tools combined detect **28/28** seeded vulnerabilities (100%).
 |---|---:|---:|---:|---:|---:|
 | semgrep | 0 | 5 | 6 | 0 | 0 |
 | semgrep-custom | 0 | 2 | 4 | 0 | 0 |
-| codeql | 0 | 0 | 18 | 0 | 0 |
+| codeql | 2 | 12 | 4 | 0 | 0 |
 | eslint | 0 | 6 | 3 | 4 | 0 |
 | gitleaks | 0 | 5 | 0 | 0 | 0 |
 | npm-audit | 0 | 15 | 18 | 1 | 0 |

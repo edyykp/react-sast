@@ -1,0 +1,98 @@
+{
+  "server": {
+    "high": 0,
+    "medium": 0,
+    "low": 3,
+    "info": 1,
+    "alerts": [
+      {
+        "name": "Permissions Policy Header Not Set",
+        "risk": "low",
+        "count": 4
+      },
+      {
+        "name": "Server Leaks Information via \"X-Powered-By\" HTTP Response Header Field(s)",
+        "risk": "low",
+        "count": 5
+      },
+      {
+        "name": "X-Content-Type-Options Header Missing",
+        "risk": "low",
+        "count": 1
+      },
+      {
+        "name": "Storable and Cacheable Content",
+        "risk": "info",
+        "count": 5
+      }
+    ]
+  },
+  "client": {
+    "high": 0,
+    "medium": 2,
+    "low": 8,
+    "info": 2,
+    "alerts": [
+      {
+        "name": "Content Security Policy (CSP) Header Not Set",
+        "risk": "medium",
+        "count": 3
+      },
+      {
+        "name": "Missing Anti-clickjacking Header",
+        "risk": "medium",
+        "count": 1
+      },
+      {
+        "name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+        "risk": "low",
+        "count": 1
+      },
+      {
+        "name": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+        "risk": "low",
+        "count": 1
+      },
+      {
+        "name": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+        "risk": "low",
+        "count": 2
+      },
+      {
+        "name": "Dangerous JS Functions",
+        "risk": "low",
+        "count": 1
+      },
+      {
+        "name": "In Page Banner Information Leak",
+        "risk": "low",
+        "count": 2
+      },
+      {
+        "name": "Permissions Policy Header Not Set",
+        "risk": "low",
+        "count": 4
+      },
+      {
+        "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+        "risk": "low",
+        "count": 4
+      },
+      {
+        "name": "X-Content-Type-Options Header Missing",
+        "risk": "low",
+        "count": 2
+      },
+      {
+        "name": "Modern Web Application",
+        "risk": "info",
+        "count": 1
+      },
+      {
+        "name": "Storable and Cacheable Content",
+        "risk": "info",
+        "count": 4
+      }
+    ]
+  }
+}
