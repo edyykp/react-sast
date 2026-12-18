@@ -1,0 +1,11 @@
+[
+  "semgrep",
+  "semgrep-custom",
+  "codeql",
+  "eslint",
+  "gitleaks",
+  "npm-audit",
+  "osv",
+  "hadolint",
+  "trivy"
+]

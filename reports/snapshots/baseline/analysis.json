@@ -1,4 +1,15 @@
 {
+  "tools": [
+    "semgrep",
+    "semgrep-custom",
+    "codeql",
+    "eslint",
+    "gitleaks",
+    "npm-audit",
+    "osv",
+    "hadolint",
+    "trivy"
+  ],
   "perTool": [
     {
       "tool": "semgrep",
@@ -7,6 +18,7 @@
       "tpExtra": 0,
       "fpDecoy": 2,
       "fpOther": 0,
+      "residual": 0,
       "unreviewed": 0,
       "bySeverity": {
         "critical": 0,
@@ -39,10 +51,11 @@
         "VULN-17",
         "VULN-18",
         "VULN-21",
-        "VULN-22"
+        "VULN-22",
+        "VULN-26"
       ],
-      "scopeTotal": 22,
-      "recall": 0.36363636363636365,
+      "scopeTotal": 23,
+      "recall": 0.34782608695652173,
       "precision": 0.8181818181818182
     },
     {
@@ -52,6 +65,7 @@
       "tpExtra": 0,
       "fpDecoy": 0,
       "fpOther": 0,
+      "residual": 0,
       "unreviewed": 0,
       "bySeverity": {
         "critical": 0,
@@ -88,12 +102,56 @@
       "precision": 1
     },
     {
+      "tool": "codeql",
+      "total": 18,
+      "tp": 17,
+      "tpExtra": 0,
+      "fpDecoy": 1,
+      "fpOther": 0,
+      "residual": 0,
+      "unreviewed": 0,
+      "bySeverity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 18,
+        "low": 0,
+        "info": 0
+      },
+      "detected": [
+        "VULN-02",
+        "VULN-03",
+        "VULN-06",
+        "VULN-09",
+        "VULN-12",
+        "VULN-13",
+        "VULN-14",
+        "VULN-15",
+        "VULN-16",
+        "VULN-17",
+        "VULN-18",
+        "VULN-19",
+        "VULN-20"
+      ],
+      "missed": [
+        "VULN-01",
+        "VULN-04",
+        "VULN-05",
+        "VULN-07",
+        "VULN-10",
+        "VULN-11"
+      ],
+      "scopeTotal": 19,
+      "recall": 0.6842105263157895,
+      "precision": 0.9444444444444444
+    },
+    {
       "tool": "eslint",
       "total": 13,
       "tp": 11,
       "tpExtra": 0,
       "fpDecoy": 2,
       "fpOther": 0,
+      "residual": 0,
       "unreviewed": 0,
       "bySeverity": {
         "critical": 0,
@@ -131,15 +189,16 @@
     },
     {
       "tool": "gitleaks",
-      "total": 4,
-      "tp": 4,
+      "total": 5,
+      "tp": 5,
       "tpExtra": 0,
       "fpDecoy": 0,
       "fpOther": 0,
+      "residual": 0,
       "unreviewed": 0,
       "bySeverity": {
         "critical": 0,
-        "high": 4,
+        "high": 5,
         "medium": 0,
         "low": 0,
         "info": 0
@@ -147,10 +206,11 @@
       "detected": [
         "VULN-08",
         "VULN-21",
-        "VULN-22"
+        "VULN-22",
+        "VULN-26"
       ],
       "missed": [],
-      "scopeTotal": 3,
+      "scopeTotal": 4,
       "recall": 1,
       "precision": 1
     },
@@ -161,6 +221,7 @@
       "tpExtra": 1,
       "fpDecoy": 0,
       "fpOther": 0,
+      "residual": 0,
       "unreviewed": 0,
       "bySeverity": {
         "critical": 0,
@@ -176,11 +237,91 @@
       "scopeTotal": 1,
       "recall": 1,
       "precision": 1
+    },
+    {
+      "tool": "osv",
+      "total": 34,
+      "tp": 33,
+      "tpExtra": 1,
+      "fpDecoy": 0,
+      "fpOther": 0,
+      "residual": 0,
+      "unreviewed": 0,
+      "bySeverity": {
+        "critical": 0,
+        "high": 16,
+        "medium": 17,
+        "low": 1,
+        "info": 0
+      },
+      "detected": [
+        "VULN-23"
+      ],
+      "missed": [],
+      "scopeTotal": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "tool": "hadolint",
+      "total": 7,
+      "tp": 7,
+      "tpExtra": 0,
+      "fpDecoy": 0,
+      "fpOther": 0,
+      "residual": 0,
+      "unreviewed": 0,
+      "bySeverity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 5,
+        "low": 2,
+        "info": 0
+      },
+      "detected": [
+        "VULN-24",
+        "VULN-27",
+        "VULN-28"
+      ],
+      "missed": [
+        "VULN-25"
+      ],
+      "scopeTotal": 4,
+      "recall": 0.75,
+      "precision": 1
+    },
+    {
+      "tool": "trivy",
+      "total": 9,
+      "tp": 9,
+      "tpExtra": 0,
+      "fpDecoy": 0,
+      "fpOther": 0,
+      "residual": 0,
+      "unreviewed": 0,
+      "bySeverity": {
+        "critical": 1,
+        "high": 3,
+        "medium": 2,
+        "low": 3,
+        "info": 0
+      },
+      "detected": [
+        "VULN-24",
+        "VULN-25",
+        "VULN-27",
+        "VULN-28"
+      ],
+      "missed": [],
+      "scopeTotal": 4,
+      "recall": 1,
+      "precision": 1
     }
   ],
   "combined": {
     "detected": [
       "VULN-01",
+      "VULN-02",
       "VULN-03",
       "VULN-04",
       "VULN-05",
@@ -192,6 +333,7 @@
       "VULN-11",
       "VULN-12",
       "VULN-13",
+      "VULN-14",
       "VULN-15",
       "VULN-16",
       "VULN-17",
@@ -200,22 +342,27 @@
       "VULN-20",
       "VULN-21",
       "VULN-22",
-      "VULN-23"
+      "VULN-23",
+      "VULN-24",
+      "VULN-25",
+      "VULN-26",
+      "VULN-27",
+      "VULN-28"
     ],
-    "missed": [
-      "VULN-02",
-      "VULN-14"
-    ],
-    "recall": 0.9130434782608695,
-    "total": 23
+    "missed": [],
+    "recall": 1,
+    "total": 28
   },
   "coverage": {
     "VULN-01": [
       "eslint"
     ],
-    "VULN-02": [],
+    "VULN-02": [
+      "codeql"
+    ],
     "VULN-03": [
-      "semgrep"
+      "semgrep",
+      "codeql"
     ],
     "VULN-04": [
       "eslint"
@@ -224,6 +371,7 @@
       "eslint"
     ],
     "VULN-06": [
+      "codeql",
       "eslint"
     ],
     "VULN-07": [
@@ -234,7 +382,8 @@
       "gitleaks"
     ],
     "VULN-09": [
-      "semgrep-custom"
+      "semgrep-custom",
+      "codeql"
     ],
     "VULN-10": [
       "semgrep",
@@ -244,31 +393,41 @@
       "semgrep-custom"
     ],
     "VULN-12": [
+      "codeql",
       "eslint"
     ],
     "VULN-13": [
-      "semgrep"
+      "semgrep",
+      "codeql"
     ],
-    "VULN-14": [],
+    "VULN-14": [
+      "codeql"
+    ],
     "VULN-15": [
-      "semgrep"
+      "semgrep",
+      "codeql"
     ],
     "VULN-16": [
-      "semgrep"
+      "semgrep",
+      "codeql"
     ],
     "VULN-17": [
-      "semgrep-custom"
+      "semgrep-custom",
+      "codeql"
     ],
     "VULN-18": [
+      "codeql",
       "eslint"
     ],
     "VULN-19": [
       "semgrep",
+      "codeql",
       "eslint"
     ],
     "VULN-20": [
       "semgrep",
-      "semgrep-custom"
+      "semgrep-custom",
+      "codeql"
     ],
     "VULN-21": [
       "gitleaks"
@@ -277,7 +436,28 @@
       "gitleaks"
     ],
     "VULN-23": [
-      "npm-audit"
+      "npm-audit",
+      "osv"
+    ],
+    "VULN-24": [
+      "hadolint",
+      "trivy"
+    ],
+    "VULN-25": [
+      "trivy"
+    ],
+    "VULN-26": [
+      "gitleaks",
+      "hadolint",
+      "trivy"
+    ],
+    "VULN-27": [
+      "hadolint",
+      "trivy"
+    ],
+    "VULN-28": [
+      "hadolint",
+      "trivy"
     ]
   },
   "decoyHits": {
@@ -291,7 +471,9 @@
     "SAFE-04": [
       "semgrep"
     ],
-    "SAFE-05": [],
+    "SAFE-05": [
+      "codeql"
+    ],
     "SAFE-06": [
       "semgrep"
     ]
