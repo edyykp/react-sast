@@ -82,67 +82,12 @@
     "owasp": []
   },
   {
-    "id": "1abebef140fc5d02",
+    "id": "3fae807abdc339f4",
     "tool": "semgrep",
-    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_dns_prefetch",
-    "message": "X-DNS-Prefetch-Control header is present and DNS Prefetch Control is enabled. More information: https://helmetjs.github.io/docs/dns-prefetch-control/",
+    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_check_csp",
+    "message": "Content Security Policy header is present. More Information: https://helmetjs.github.io/docs/csp/",
     "file": "apps/server/src/app.ts",
-    "line": 16,
-    "severity": "low",
-    "cwe": [],
-    "owasp": []
-  },
-  {
-    "id": "05f13bebaab76947",
-    "tool": "semgrep",
-    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_hsts",
-    "message": "HSTS header is present. More information: https://helmetjs.github.io/docs/hsts/",
-    "file": "apps/server/src/app.ts",
-    "line": 16,
-    "severity": "low",
-    "cwe": [],
-    "owasp": []
-  },
-  {
-    "id": "ca3d3c4bfc6e3ef0",
-    "tool": "semgrep",
-    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_ienoopen",
-    "message": "X-Download-Options header is present. More information: https://helmetjs.github.io/docs/ienoopen/",
-    "file": "apps/server/src/app.ts",
-    "line": 16,
-    "severity": "low",
-    "cwe": [],
-    "owasp": []
-  },
-  {
-    "id": "0e9164a594e03721",
-    "tool": "semgrep",
-    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_nosniff",
-    "message": "Content-Type-Options header is present. More information: https://helmetjs.github.io/docs/dont-sniff-mimetype/",
-    "file": "apps/server/src/app.ts",
-    "line": 16,
-    "severity": "low",
-    "cwe": [],
-    "owasp": []
-  },
-  {
-    "id": "71b1303aacd938ac",
-    "tool": "semgrep",
-    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by",
-    "message": "Default X-Powered-By is removed or modified. More information: https://helmetjs.github.io/docs/hide-powered-by/",
-    "file": "apps/server/src/app.ts",
-    "line": 16,
-    "severity": "low",
-    "cwe": [],
-    "owasp": []
-  },
-  {
-    "id": "f23c1f3d57da1b14",
-    "tool": "semgrep",
-    "ruleId": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_xss_filter",
-    "message": "X-XSS-Protection header is present. More information: https://helmetjs.github.io/docs/xss-filter/",
-    "file": "apps/server/src/app.ts",
-    "line": 16,
+    "line": 18,
     "severity": "low",
     "cwe": [],
     "owasp": []
@@ -368,12 +313,12 @@
     ]
   },
   {
-    "id": "9dfaf718e69d9d75",
+    "id": "619c0a39fea9c035",
     "tool": "gitleaks",
     "ruleId": "generic-api-key",
-    "message": "generic-api-key has detected secret for file apps/server/src/legacy-config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
-    "file": "apps/server/src/legacy-config.ts",
-    "line": 2,
+    "message": "generic-api-key has detected secret for file apps/server/Dockerfile at commit 8160aaf050a7fa8255590f98877bbe8dfdb46429.",
+    "file": "apps/server/Dockerfile",
+    "line": 11,
     "severity": "high",
     "confidence": "high",
     "cwe": [
@@ -400,12 +345,12 @@
     ]
   },
   {
-    "id": "619c0a39fea9c035",
+    "id": "9dfaf718e69d9d75",
     "tool": "gitleaks",
     "ruleId": "generic-api-key",
-    "message": "generic-api-key has detected secret for file apps/server/Dockerfile at commit 8160aaf050a7fa8255590f98877bbe8dfdb46429.",
-    "file": "apps/server/Dockerfile",
-    "line": 11,
+    "message": "generic-api-key has detected secret for file apps/server/src/legacy-config.ts at commit 36cfddfe8adfe08b2b9bfc49b258063f60f7dba3.",
+    "file": "apps/server/src/legacy-config.ts",
+    "line": 2,
     "severity": "high",
     "confidence": "high",
     "cwe": [

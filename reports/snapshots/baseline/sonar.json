@@ -1,0 +1,8 @@
+{
+  "vulnerabilities": 11,
+  "hotspots": 0,
+  "bugs": 0,
+  "smells": 1,
+  "securityRating": "5.0",
+  "ncloc": 459
+}

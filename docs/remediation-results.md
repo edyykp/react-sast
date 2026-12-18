@@ -6,17 +6,17 @@
 
 | | Before | After |
 |---|---:|---:|
-| Findings (all tools) | 137 | 35 |
+| Findings (all tools) | 137 | 30 |
 | High/Critical findings (not triaged as false positive) | 50 | 0 |
 | Seeded vulnerabilities fixed | 0/28 | 28/28 |
-| Seeded vulnerabilities no longer reported by any scanner | 0/28 | 18/28 |
+| Seeded vulnerabilities no longer reported by any scanner | 0/28 | 19/28 |
 | Findings without a verdict | n/a | 0 |
 
 ## 2. Findings per tool
 
 | Tool | Before | After | High/Critical before | High/Critical after |
 |---|---:|---:|---:|---:|
-| semgrep | 11 | 15 | 3 | 0 |
+| semgrep | 11 | 10 | 3 | 0 |
 | semgrep-custom | 6 | 1 | 2 | 0 |
 | codeql | 18 | 2 | 0 | 0 |
 | eslint | 13 | 10 | 5 | 0 |
@@ -46,13 +46,13 @@
 | VULN-14 | Server-side request forgery via axios.get(user URL) | codeql | ⚠️ fixed, scanner still reports it (codeql) | http(s) only, hostname allowlist, no redirects, timeout and response size limit |
 | VULN-15 | Server-side open redirect | semgrep, codeql | ⚠️ fixed, scanner still reports it (semgrep, codeql) | safeRedirectTarget() accepts only site-relative paths |
 | VULN-16 | Hardcoded JWT secret and jwt.verify without algorithm allowlist | semgrep, codeql | ✅ fixed, no scanner reports it | Secret read from JWT_SECRET (required in production), HS256 pinned on sign and verify, 1 hour expiry |
-| VULN-17 | CORS reflects any origin with credentials | semgrep-custom, codeql | ⚠️ fixed, scanner still reports it (semgrep) | Explicit origin allowlist (ALLOWED_ORIGINS) |
+| VULN-17 | CORS reflects any origin with credentials | semgrep-custom, codeql | ✅ fixed, no scanner reports it | Explicit origin allowlist (ALLOWED_ORIGINS) |
 | VULN-18 | Prototype pollution via recursive merge of request body | codeql, eslint | ✅ fixed, no scanner reports it | Deep merge removed: only a fixed schema of keys (theme, language, notifications) with validators is accepted, so no user-controlled property name is written |
 | VULN-19 | Regular expression denial of service (ReDoS) | semgrep, codeql, eslint | ✅ fixed, no scanner reports it | Linear-time regular expression plus a length limit |
 | VULN-20 | Session cookie without HttpOnly / Secure / SameSite | semgrep, semgrep-custom, codeql | ✅ fixed, no scanner reports it | httpOnly, secure (production), sameSite=strict and maxAge; Helmet security headers and a rate limiter added |
 | VULN-21 | Secret committed to Git history, later deleted | gitleaks | ⚠️ fixed, scanner still reports it (gitleaks) | Credential must be rotated (see docs/secret-rotation.md). History is intentionally not rewritten, so Gitleaks keeps reporting it (accepted risk) |
 | VULN-22 | Committed .env file with credentials | gitleaks | ⚠️ fixed, scanner still reports it (gitleaks) | .env removed and git-ignored, .env.example with placeholders added, credentials rotated; history still contains the old file |
-| VULN-23 | Dependencies pinned to known-vulnerable versions | npm-audit, osv | ✅ fixed, no scanner reports it | axios and jsonwebtoken upgraded to current majors, lodash removed (replaced by plain code) |
+| VULN-23 | Dependencies pinned to known-vulnerable versions | npm-audit, osv | ✅ fixed, no scanner reports it | axios and jsonwebtoken upgraded to current majors, lodash removed from the server and the exact lodash@4.17.15 pin inside the ESLint SARIF formatter overridden to 4.18.1 |
 | VULN-24 | Unpinned base image (node:latest) | hadolint, trivy | ✅ fixed, no scanner reports it | Pinned node:24.24-alpine3.25 (multi-stage) |
 | VULN-25 | Container runs as root (no USER, no HEALTHCHECK) | trivy | ✅ fixed, no scanner reports it | USER 1000, HEALTHCHECK in exec form, production dependencies only |
 | VULN-26 | Secret baked into the image through ENV | gitleaks, hadolint, trivy | ⚠️ fixed, scanner still reports it (gitleaks) | No secret in the image; JWT_SECRET is injected at runtime |
@@ -73,21 +73,30 @@ A scanner still reports the location of a fixed vulnerability. Each one needs a 
 | VULN-14 | codeql | `js/request-forgery` | apps/server/src/routes/tools.ts:50 | fp | The URL is validated by parseAllowedUrl (http(s) only, hostname allowlist, no credentials) and requested without redirects. CodeQL does not model hostname allowlists as a sanitizer for request-forgery. |
 | VULN-15 | semgrep | `ajinabraham.njsscan.redirect.open_redirect.express_open_redirect` | apps/server/src/routes/auth.ts:54 | fp | The redirect argument goes through safeRedirectTarget(), which only returns site-relative paths. The rule cannot follow the sanitizer. |
 | VULN-15 | codeql | `js/server-side-unvalidated-url-redirection` | apps/server/src/routes/auth.ts:56 | fp | The value passes through safeRedirectTarget(), which only returns site-relative paths. CodeQL does not follow the helper's startsWith checks. |
-| VULN-17 | semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by` | apps/server/src/app.ts:15 | fp | app.disable("x-powered-by") and helmet() both remove the header, verified by a test. |
-| VULN-17 | semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_dns_prefetch` | apps/server/src/app.ts:16 | fp | helmet() sets X-DNS-Prefetch-Control by default; verified by a test on the response headers. |
-| VULN-17 | semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_hsts` | apps/server/src/app.ts:16 | fp | helmet() sets Strict-Transport-Security by default. |
-| VULN-17 | semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_ienoopen` | apps/server/src/app.ts:16 | fp | helmet() sets X-Download-Options by default. |
-| VULN-17 | semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_nosniff` | apps/server/src/app.ts:16 | fp | helmet() sets X-Content-Type-Options, verified by a test. |
-| VULN-17 | semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by` | apps/server/src/app.ts:16 | fp | app.disable("x-powered-by") and helmet() both remove the header, verified by a test. |
-| VULN-17 | semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_xss_filter` | apps/server/src/app.ts:16 | fp | The legacy X-XSS-Protection header is deliberately disabled by modern Helmet because it introduced vulnerabilities; CSP is used instead. |
 | VULN-21 | gitleaks | `generic-api-key` | apps/server/src/legacy-config.ts:2 | accepted | Only present in Git history (the file was deleted in a later commit). Token revoked; history is not rewritten. |
 | VULN-22 | gitleaks | `generic-api-key` | apps/server/.env:3 | accepted | Only present in Git history (the deleted .env). Credentials rotated; history is not rewritten. |
 | VULN-22 | gitleaks | `generic-api-key` | apps/server/.env:4 | accepted | Only present in Git history (the deleted .env). Credentials rotated; history is not rewritten. |
 | VULN-26 | gitleaks | `generic-api-key` | apps/server/Dockerfile:11 | accepted | Only present in Git history. The old Dockerfile had the secret in ENV; the line number refers to that old commit, not the current file. Secret rotated. |
 
-## 5. New findings introduced by the fixes
+## 5. New findings on code added by the fixes
 
-None.
+Findings outside the ground truth that were not in the baseline. The new helper code is itself scanned, and generic rules fire on it.
+
+| Tool | Rule | Location | Severity | Verdict | Justification |
+|---|---|---|---|---|---|
+| semgrep | `ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack` | apps/client/src/lib/calc.ts:11 | medium | fp | Comparing arithmetic operator tokens, not secrets or passwords. |
+| semgrep | `ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack` | apps/client/src/lib/calc.ts:12 | medium | fp | Comparing arithmetic operator tokens, not secrets or passwords. |
+| semgrep | `ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack` | apps/client/src/lib/calc.ts:17 | medium | fp | Comparing arithmetic operator tokens, not secrets or passwords. |
+| semgrep | `ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack` | apps/client/src/lib/calc.ts:18 | medium | fp | Comparing arithmetic operator tokens, not secrets or passwords. |
+| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by` | apps/server/src/app.ts:15 | low | fp | app.disable("x-powered-by") and helmet() both remove the header, verified by a test. |
+| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_check_csp` | apps/server/src/app.ts:18 | low | fp | Helmet's Content-Security-Policy is configured explicitly (default-src 'none', frame-ancestors 'none', form-action 'none', base-uri 'none') and verified by a test on both normal and 404 responses. |
+| eslint | `security/detect-unsafe-regex` | apps/client/src/lib/calc.ts:3 | medium | fp | The tokenizer regex has no nested or overlapping quantifiers and runs on a short expression. |
+| eslint | `security/detect-object-injection` | apps/client/src/lib/calc.ts:6 | low | fp | Indexing the token array with an integer cursor, no user-controlled property name. |
+| eslint | `security/detect-possible-timing-attacks` | apps/client/src/lib/calc.ts:11 | low | fp | Comparing arithmetic operator tokens, not secrets. |
+| eslint | `security/detect-possible-timing-attacks` | apps/client/src/lib/calc.ts:12 | low | fp | Comparing arithmetic operator tokens, not secrets. |
+| eslint | `security/detect-possible-timing-attacks` | apps/client/src/lib/calc.ts:17 | low | fp | Comparing arithmetic operator tokens, not secrets. |
+| eslint | `security/detect-possible-timing-attacks` | apps/client/src/lib/calc.ts:18 | low | fp | Comparing arithmetic operator tokens, not secrets. |
+| eslint | `security/detect-object-injection` | apps/client/src/lib/calc.ts:44 | low | fp | Indexing the token array with an integer cursor, no user-controlled property name. |
 
 ## 6. Container image vulnerabilities (Trivy image scan, HIGH/CRITICAL)
 
@@ -95,5 +104,37 @@ Image CVEs are outside the ground truth, so they are reported here but do not fe
 
 | Image | Critical before | Critical after | High before | High after | Fixable before | Fixable after |
 |---|---:|---:|---:|---:|---:|---:|
-| server | 5 | 1 | 595 | 50 | 254 | 51 |
-| client | 1 | 1 | 75 | 32 | 5 | 33 |
+| server | 5 | 0 | 595 | 3 | 254 | 3 |
+| client | 1 | 0 | 75 | 9 | 5 | 9 |
+
+## 7. Dynamic scan of the running containers (OWASP ZAP baseline, passive)
+
+Alerts are distinct ZAP rules that fired; the scan is passive, so it only inspects normal responses (headers, banners, client code).
+
+| Target | High before | High after | Medium before | Medium after | Low before | Low after | Info before | Info after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| server | 0 | 0 | 0 | 0 | 3 | 0 | 1 | 1 |
+| client | 0 | 0 | 2 | 0 | 8 | 1 | 2 | 2 |
+
+**server**
+
+- Before: Permissions Policy Header Not Set (low); Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s) (low); X-Content-Type-Options Header Missing (low); Storable and Cacheable Content (info)
+- After: Non-Storable Content (info)
+
+**client**
+
+- Before: Content Security Policy (CSP) Header Not Set (medium); Missing Anti-clickjacking Header (medium); Cross-Origin-Embedder-Policy Header Missing or Invalid (low); Cross-Origin-Opener-Policy Header Missing or Invalid (low); Cross-Origin-Resource-Policy Header Missing or Invalid (low); Dangerous JS Functions (low); In Page Banner Information Leak (low); Permissions Policy Header Not Set (low); Server Leaks Version Information via "Server" HTTP Response Header Field (low); X-Content-Type-Options Header Missing (low); Modern Web Application (info); Storable and Cacheable Content (info)
+- After: Dangerous JS Functions (low); Modern Web Application (info); Storable and Cacheable Content (info)
+
+## 8. SonarQube Community Edition (local analysis of `apps/`)
+
+Run with `scripts/sonar.sh` against a throwaway local instance; it is not part of CI.
+
+| | Before | After |
+|---|---:|---:|
+| Vulnerabilities | 11 | 2 |
+| Security hotspots | 0 | 0 |
+| Bugs | 0 | 0 |
+| Code smells | 1 | 0 |
+| Security rating | E | B |
+| Lines of code | 459 | 673 |

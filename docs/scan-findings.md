@@ -6,7 +6,7 @@
 
 | Tool | Findings | True positives | False positives (decoys) | False positives (other) | Unreviewed | Precision | Seeded vulns found | Recall |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| semgrep | 15 | 0 | 2 | 13 | 0 | 0% | 0/0 | n/a |
+| semgrep | 10 | 0 | 2 | 8 | 0 | 0% | 0/0 | n/a |
 | semgrep-custom | 1 | 0 | 0 | 1 | 0 | 0% | 0/0 | n/a |
 | codeql | 2 | 0 | 0 | 2 | 0 | 0% | 0/0 | n/a |
 | eslint | 10 | 0 | 2 | 8 | 0 | 0% | 0/0 | n/a |
@@ -26,7 +26,7 @@ All tools combined detect **0/0** seeded vulnerabilities (0%).
 
 | Tool | Critical | High | Medium | Low | Info |
 |---|---:|---:|---:|---:|---:|
-| semgrep | 0 | 3 | 5 | 7 | 0 |
+| semgrep | 0 | 3 | 5 | 2 | 0 |
 | semgrep-custom | 0 | 0 | 1 | 0 | 0 |
 | codeql | 0 | 0 | 2 | 0 | 0 |
 | eslint | 0 | 1 | 2 | 7 | 0 |
@@ -67,13 +67,8 @@ None.
 | semgrep | `ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack` | apps/client/src/lib/calc.ts:12 | medium | extra | fp | Comparing arithmetic operator tokens, not secrets or passwords. |
 | semgrep | `ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack` | apps/client/src/lib/calc.ts:17 | medium | extra | fp | Comparing arithmetic operator tokens, not secrets or passwords. |
 | semgrep | `ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack` | apps/client/src/lib/calc.ts:18 | medium | extra | fp | Comparing arithmetic operator tokens, not secrets or passwords. |
-| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by` | apps/server/src/app.ts:15 | low | residual (VULN-17) | fp | app.disable("x-powered-by") and helmet() both remove the header, verified by a test. |
-| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_dns_prefetch` | apps/server/src/app.ts:16 | low | residual (VULN-17) | fp | helmet() sets X-DNS-Prefetch-Control by default; verified by a test on the response headers. |
-| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_hsts` | apps/server/src/app.ts:16 | low | residual (VULN-17) | fp | helmet() sets Strict-Transport-Security by default. |
-| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_ienoopen` | apps/server/src/app.ts:16 | low | residual (VULN-17) | fp | helmet() sets X-Download-Options by default. |
-| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_nosniff` | apps/server/src/app.ts:16 | low | residual (VULN-17) | fp | helmet() sets X-Content-Type-Options, verified by a test. |
-| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by` | apps/server/src/app.ts:16 | low | residual (VULN-17) | fp | app.disable("x-powered-by") and helmet() both remove the header, verified by a test. |
-| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_xss_filter` | apps/server/src/app.ts:16 | low | residual (VULN-17) | fp | The legacy X-XSS-Protection header is deliberately disabled by modern Helmet because it introduced vulnerabilities; CSP is used instead. |
+| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_x_powered_by` | apps/server/src/app.ts:15 | low | extra | fp | app.disable("x-powered-by") and helmet() both remove the header, verified by a test. |
+| semgrep | `ajinabraham.njsscan.good.good_helmet_checks.helmet_header_check_csp` | apps/server/src/app.ts:18 | low | extra | fp | Helmet's Content-Security-Policy is configured explicitly (default-src 'none', frame-ancestors 'none', form-action 'none', base-uri 'none') and verified by a test on both normal and 404 responses. |
 | semgrep | `ajinabraham.njsscan.redirect.open_redirect.express_open_redirect` | apps/server/src/routes/auth.ts:54 | high | residual (VULN-15) | fp | The redirect argument goes through safeRedirectTarget(), which only returns site-relative paths. The rule cannot follow the sanitizer. |
 | semgrep | `javascript.express.security.audit.express-res-sendfile.express-res-sendfile` | apps/server/src/routes/tools.ts:39 | medium | residual (VULN-13) | fp | The path is resolved and verified to be inside the files directory (resolveInside) before sendFile; covered by a test. This is the audit rule firing on any sendFile call. |
 | codeql | `js/server-side-unvalidated-url-redirection` | apps/server/src/routes/auth.ts:56 | medium | residual (VULN-15) | fp | The value passes through safeRedirectTarget(), which only returns site-relative paths. CodeQL does not follow the helper's startsWith checks. |
@@ -86,9 +81,9 @@ None.
 | eslint | `security/detect-possible-timing-attacks` | apps/client/src/lib/calc.ts:17 | low | extra | fp | Comparing arithmetic operator tokens, not secrets. |
 | eslint | `security/detect-possible-timing-attacks` | apps/client/src/lib/calc.ts:18 | low | extra | fp | Comparing arithmetic operator tokens, not secrets. |
 | eslint | `security/detect-object-injection` | apps/client/src/lib/calc.ts:44 | low | extra | fp | Indexing the token array with an integer cursor, no user-controlled property name. |
-| gitleaks | `generic-api-key` | apps/server/src/legacy-config.ts:2 | high | residual (VULN-21) | accepted | Only present in Git history (the file was deleted in a later commit). Token revoked; history is not rewritten. |
-| gitleaks | `generic-api-key` | apps/client/src/lib/config.ts:4 | high | residual (VULN-08) | accepted | Only present in Git history (the old client API key). Key removed from the bundle and rotated; history is not rewritten. |
 | gitleaks | `generic-api-key` | apps/server/Dockerfile:11 | high | residual (VULN-26) | accepted | Only present in Git history. The old Dockerfile had the secret in ENV; the line number refers to that old commit, not the current file. Secret rotated. |
+| gitleaks | `generic-api-key` | apps/client/src/lib/config.ts:4 | high | residual (VULN-08) | accepted | Only present in Git history (the old client API key). Key removed from the bundle and rotated; history is not rewritten. |
+| gitleaks | `generic-api-key` | apps/server/src/legacy-config.ts:2 | high | residual (VULN-21) | accepted | Only present in Git history (the file was deleted in a later commit). Token revoked; history is not rewritten. |
 | gitleaks | `generic-api-key` | apps/server/.env:3 | high | residual (VULN-22) | accepted | Only present in Git history (the deleted .env). Credentials rotated; history is not rewritten. |
 | gitleaks | `generic-api-key` | apps/server/.env:4 | high | residual (VULN-22) | accepted | Only present in Git history (the deleted .env). Credentials rotated; history is not rewritten. |
 | npm-audit | `GHSA-c6wh-w8c3-cv3g` | package-lock.json:0 | medium | extra | tp-extra | Real advisory in `glob`, a transitive dev-tooling dependency. Not shipped in the app and not reachable from user input, so practical risk is low; fix by upgrading the parent dev dependency. |

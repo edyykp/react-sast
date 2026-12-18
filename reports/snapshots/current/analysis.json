@@ -13,18 +13,18 @@
   "perTool": [
     {
       "tool": "semgrep",
-      "total": 15,
+      "total": 10,
       "tp": 0,
       "tpExtra": 0,
       "fpDecoy": 2,
-      "fpOther": 13,
-      "residual": 9,
+      "fpOther": 8,
+      "residual": 2,
       "unreviewed": 0,
       "bySeverity": {
         "critical": 0,
         "high": 3,
         "medium": 5,
-        "low": 7,
+        "low": 2,
         "info": 0
       },
       "detected": [],

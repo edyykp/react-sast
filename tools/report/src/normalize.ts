@@ -169,7 +169,12 @@ export function parseGenericSarif(
   options: GenericOptions = {},
 ): Finding[] {
   const run = sarif.runs?.[0];
-  const rules = new Map<string, Json>((run?.tool?.driver?.rules ?? []).map((r: Json) => [r.id, r]));
+  // CodeQL keeps its rule metadata (security-severity, CWE tags) under tool.extensions, not tool.driver.
+  const allRules: Json[] = [
+    ...(run?.tool?.driver?.rules ?? []),
+    ...(run?.tool?.extensions ?? []).flatMap((e: Json) => e.rules ?? []),
+  ];
+  const rules = new Map<string, Json>(allRules.map((r: Json) => [r.id, r]));
 
   return (run?.results ?? []).map((result: Json): Finding => {
     const rule = rules.get(result.ruleId) ?? {};

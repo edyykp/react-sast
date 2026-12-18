@@ -48,6 +48,29 @@ describe('parsers for the stage 2 scanners', () => {
     expect(out[1]).toMatchObject({ severity: 'critical', cwe: ['CWE-338'] });
   });
 
+  it('reads CodeQL rule metadata from tool.extensions (not only tool.driver)', () => {
+    const out = parseCodeql(
+      {
+        runs: [
+          {
+            tool: {
+              driver: { name: 'CodeQL' },
+              extensions: [
+                {
+                  name: 'codeql/javascript-queries',
+                  rules: [{ id: 'js/command-line-injection', properties: { 'security-severity': '9.8', tags: ['external/cwe/cwe-078'] } }],
+                },
+              ],
+            },
+            results: [{ ruleId: 'js/command-line-injection', message: { text: 'm' }, locations: [at('apps/a.ts', 3)] }],
+          },
+        ],
+      },
+      ROOT,
+    );
+    expect(out[0]).toMatchObject({ severity: 'critical', cwe: ['CWE-78'] });
+  });
+
   it('caps Hadolint severity at medium because it is a linter', () => {
     const out = parseHadolint(
       sarif([], [
